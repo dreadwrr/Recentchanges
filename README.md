@@ -1,3 +1,6 @@
+Working on update 6.7 which will feature: <br>
+updated hybrid analysis <br>
+store previous searches in sqlcipher  <br><br>
 
 Version: 6.6.0.0 <br>
 Last updated: 10/23/2026 <br>
