@@ -1,6 +1,8 @@
-Working on update 6.7 which will feature: <br>
+Testing for update 6.8 which will feature: <br>
 updated hybrid analysis <br>
-store previous searches in sqlcipher  <br><br>
+store and encrypt previous searches in database <br>
+new DMS and <->DEG buttons for calculator <br>
+search optimizations such as loading cache after files are found and other changes <br><br>
 
 Version: 6.6.0.0 <br>
 Last updated: 10/23/2026 <br>
