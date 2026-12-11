@@ -1,4 +1,4 @@
-Upcoming v6.8 will feature: <br>
+Working on version 6.8 which will feature: <br>
 updated hybrid analysis <br>
 store and encrypt previous searches in database <br>
 new DMS and <->DEG buttons for calculator <br>
