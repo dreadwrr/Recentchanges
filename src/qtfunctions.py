@@ -459,17 +459,17 @@ def available_fonts(hudt):
         hudt.appendPlainText(f)
 
 
-def get_help(lclhome, hudt):
-    hudt.clear()
-    fp_ = os.path.join(lclhome, "Resources", "versionquery")
-    with open(fp_, 'r') as f:
-        for line in f:
+# def get_help(lclhome, hudt):
+#     hudt.clear()
+#     fp_ = os.path.join(lclhome, "Resources", "versionquery")
+#     with open(fp_, 'r') as f:
+#         for line in f:
 
-            if line.startswith("#"):
-                continue
-            line = line.replace("\\t", "\t")
+#             if line.startswith("#"):
+#                 continue
+#             line = line.replace("\\t", "\t")
 
-            hudt.appendPlainText(line.rstrip("\n"))
+#             hudt.appendPlainText(line.rstrip("\n"))
 
 
 def get_latest_github_release(user, repo):
