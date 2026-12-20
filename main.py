@@ -1584,7 +1584,7 @@ class MainWindow(QMainWindow):
 
     def update_combftimeout_tooltip(self, value):
         # t = self.ui.combftimeout.currentText()
-        value = "recentchanges output" if value == "Appdata" else "recentchanges search output"
+        value = "recentchanges output" if value == "AppData" else "recentchanges search output"
         self.ui.combftimeout.setToolTip(value)
 
     def set_dirtybit(self):
