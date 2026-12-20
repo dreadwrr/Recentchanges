@@ -1,8 +1,4 @@
-Working on version 6.8 which will feature: <br>
-updated hybrid analysis <br>
-store and encrypt previous searches in database <br>
-new DMS and <->DEG buttons for calculator <br>
-search optimizations such as loading cache after files are found and other changes <br><br>
+12/20/2026 Testing v6.8 before release <br><br>
 
 Version: 6.6.0.0 <br>
 Last updated: 10/23/2026 <br>
