@@ -15,6 +15,13 @@ def get_vrn(flg):
         print()
         print("recentchanges aka Developer buddy")
         print()
+        print(
+            "recentchanges. aka Developer buddy      recentchanges / recentchanges search\n"
+            "Provide ease of pattern finding ie what files to block we can do this a number of ways\n"
+            "1) if a file was there (many as in more than a few) and another search lists them as deleted its either a sys file or not but unwanted nontheless\n"
+            "2) Is a system file inherent to the specifc platform\n"
+            "3) intangibles ie trashed items that may pop up infrequently and are not known about\n"
+        )
         print("Modes available")
         print()
         print()
