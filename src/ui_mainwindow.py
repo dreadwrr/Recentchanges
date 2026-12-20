@@ -152,15 +152,6 @@ class Ui_MainWindow(object):
         self.horizontalLayout_10.setObjectName(u"horizontalLayout_10")
         self.horizontalLayout_10.setSizeConstraint(QLayout.SizeConstraint.SetMinAndMaxSize)
         self.horizontalLayout_10.setContentsMargins(-1, -1, 0, -1)
-        self.stimebf = QPushButton(self.page)
-        self.stimebf.setObjectName(u"stimebf")
-        sizePolicy1.setHeightForWidth(self.stimebf.sizePolicy().hasHeightForWidth())
-        self.stimebf.setSizePolicy(sizePolicy1)
-        self.stimebf.setMinimumSize(QSize(89, 22))
-        self.stimebf.setMaximumSize(QSize(89, 22))
-
-        self.horizontalLayout_10.addWidget(self.stimebf)
-
         self.stimeb = QPushButton(self.page)
         self.stimeb.setObjectName(u"stimeb")
         sizePolicy1.setHeightForWidth(self.stimeb.sizePolicy().hasHeightForWidth())
@@ -169,6 +160,15 @@ class Ui_MainWindow(object):
         self.stimeb.setMaximumSize(QSize(89, 22))
 
         self.horizontalLayout_10.addWidget(self.stimeb)
+
+        self.ftimeb = QPushButton(self.page)
+        self.ftimeb.setObjectName(u"ftimeb")
+        sizePolicy1.setHeightForWidth(self.ftimeb.sizePolicy().hasHeightForWidth())
+        self.ftimeb.setSizePolicy(sizePolicy1)
+        self.ftimeb.setMinimumSize(QSize(89, 0))
+        self.ftimeb.setMaximumSize(QSize(89, 22))
+
+        self.horizontalLayout_10.addWidget(self.ftimeb)
 
 
         self.gridLayout.addLayout(self.horizontalLayout_10, 12, 0, 1, 1)
@@ -704,15 +704,6 @@ class Ui_MainWindow(object):
 
         self.gridLayout.addWidget(self.ftimelabel1, 11, 1, 1, 1)
 
-        self.ftimeb = QPushButton(self.page)
-        self.ftimeb.setObjectName(u"ftimeb")
-        sizePolicy1.setHeightForWidth(self.ftimeb.sizePolicy().hasHeightForWidth())
-        self.ftimeb.setSizePolicy(sizePolicy1)
-        self.ftimeb.setMinimumSize(QSize(89, 0))
-        self.ftimeb.setMaximumSize(QSize(89, 22))
-
-        self.gridLayout.addWidget(self.ftimeb, 10, 0, 1, 1)
-
         self.ftimebf = QPushButton(self.page)
         self.ftimebf.setObjectName(u"ftimebf")
         sizePolicy1.setHeightForWidth(self.ftimebf.sizePolicy().hasHeightForWidth())
@@ -792,6 +783,15 @@ class Ui_MainWindow(object):
         self.addButton.setMaximumSize(QSize(89, 22))
 
         self.gridLayout.addWidget(self.addButton, 9, 8, 1, 1)
+
+        self.stimebf = QPushButton(self.page)
+        self.stimebf.setObjectName(u"stimebf")
+        sizePolicy1.setHeightForWidth(self.stimebf.sizePolicy().hasHeightForWidth())
+        self.stimebf.setSizePolicy(sizePolicy1)
+        self.stimebf.setMinimumSize(QSize(89, 22))
+        self.stimebf.setMaximumSize(QSize(89, 22))
+
+        self.gridLayout.addWidget(self.stimebf, 10, 0, 1, 1)
 
 
         self.gridLayout_7.addLayout(self.gridLayout, 0, 0, 1, 1)
@@ -1156,11 +1156,8 @@ class Ui_MainWindow(object):
         self.ntbrowseb.setToolTip(QCoreApplication.translate("MainWindow", u"newer than a file", None))
 #endif // QT_CONFIG(tooltip)
         self.ntbrowseb.setText(QCoreApplication.translate("MainWindow", u"Browse", None))
-#if QT_CONFIG(tooltip)
-        self.stimebf.setToolTip(QCoreApplication.translate("MainWindow", u"by time output desktop", None))
-#endif // QT_CONFIG(tooltip)
-        self.stimebf.setText(QCoreApplication.translate("MainWindow", u"Filtered", None))
         self.stimeb.setText(QCoreApplication.translate("MainWindow", u"Search", None))
+        self.ftimeb.setText(QCoreApplication.translate("MainWindow", u"5 Min Search", None))
         self.toollftb.setText(QCoreApplication.translate("MainWindow", u"1", None))
         self.toolhomeb.setText(QCoreApplication.translate("MainWindow", u"2", None))
         self.toolrtb.setText(QCoreApplication.translate("MainWindow", u"3", None))
@@ -1250,7 +1247,6 @@ class Ui_MainWindow(object):
         self.combftimeout.setToolTip(QCoreApplication.translate("MainWindow", u"unfiltered search output", None))
 #endif // QT_CONFIG(tooltip)
         self.ftimelabel1.setText(QCoreApplication.translate("MainWindow", u"Output", None))
-        self.ftimeb.setText(QCoreApplication.translate("MainWindow", u"5 Min Search", None))
 #if QT_CONFIG(tooltip)
         self.ftimebf.setToolTip(QCoreApplication.translate("MainWindow", u"output desktop", None))
 #endif // QT_CONFIG(tooltip)
@@ -1272,6 +1268,10 @@ class Ui_MainWindow(object):
         self.ilabel.setText(QCoreApplication.translate("MainWindow", u"Index", None))
         self.rmvButton.setText(QCoreApplication.translate("MainWindow", u"Remove", None))
         self.addButton.setText(QCoreApplication.translate("MainWindow", u"Add", None))
+#if QT_CONFIG(tooltip)
+        self.stimebf.setToolTip(QCoreApplication.translate("MainWindow", u"by time output desktop", None))
+#endif // QT_CONFIG(tooltip)
+        self.stimebf.setText(QCoreApplication.translate("MainWindow", u"Filtered", None))
         self.dbmainlabel.setText(QCoreApplication.translate("MainWindow", u"Status: Offline", None))
 #if QT_CONFIG(tooltip)
         self.dbmainb1.setToolTip(QCoreApplication.translate("MainWindow", u"remove cache items from logs and stats table", None))

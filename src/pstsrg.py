@@ -23,8 +23,7 @@ from .query import blank_count
 
 
 def hsearch(c, oldsort, argone, argf) -> str | None:
-    '''
-        if no old search file was found get from the database '''
+    ''' if no old search file was found get from the database '''
     prev_search = None
     if not oldsort:
 
@@ -50,10 +49,9 @@ def hsearch(c, oldsort, argone, argf) -> str | None:
 
 def move_searches(c, logf, oldsort, argone, argf, current_time, flsrh, validrlt, archivesrh, fmt) -> str | None:
     '''
-        This saves previous searches into database now that sqlcipher is used. clear_searches used to handle this by moving
-        the old search into a directory in appinstall. If there is no oldsort use hsearch to get from database. Then insert
-        current search into database and also check if previous searches is over the limit.
-        '''
+        Saves previous searches into sqlcipher database. clear_searches used to move the old search into a directory in appinstall.
+        If there is no oldsort use hsearch to get from database. Then insert current search into database and also check if
+        previous searches is over the limit. '''
 
     # if its not a newer than search
     if not flsrh:
@@ -150,8 +148,7 @@ def main(dbopt, dbtarget, xdata, complete, rout, created, cachermPATTERNS, user_
                 conn.close()
                 new_profile = True
 
-                if not gnupg_home:
-                    gnupg_home = find_gnupg_home(json_file)
+                gnupg_home = find_gnupg_home(json_file, str(gnupg_home))
 
                 print('Generating system profile.')
 

@@ -14,10 +14,9 @@ from .logs import init_process_worker
 from .logs import logs_to_queue
 from .logs import logging_worker
 from .pyfunctions import cprint
-from .pyfunctions import fmt
 from .pysql import detect_copy
 from .pysql import increment_f
-# 11/01/2026
+# 12/19/2026
 
 
 def logger_process(results, sys_records, sys_tables, rout, scr, cerr, created, dbopt, ps, k, logger=None):
@@ -66,7 +65,7 @@ def logger_process(results, sys_records, sys_tables, rout, scr, cerr, created, d
                         # build map to check if file is a copy of one of the new files first
                         new_files = {}
                         for msg in dcp_messages:
-                            if msg is None or len(msg) <= 6:
+                            if msg is None or len(msg) < 9:
                                 continue
                             filesize = msg[8]
                             checks = msg[5]
@@ -111,9 +110,16 @@ def logger_process(results, sys_records, sys_tables, rout, scr, cerr, created, d
                                             # label = escf_py(filepath)
                                             rout.append(f'Copy {timestamp} {creation} {filepath}')
 
+                                        # could add too much noise?
                                         else:
-                                            mod_time = timestamp.strftime(fmt)  # lexographic compare
-                                            if creation and creation >= mod_time:
+                                            cam = msg[13]
+                                            # # mod_time = timestamp  # if not datetime
+                                            # from .pyfunctions import fmt
+                                            # mod_time = timestamp.strftime(fmt)
+
+                                            # lexographic compare
+                                            # if creation and creation > mod_time:
+                                            if cam == "y":
                                                 rout.append(f'Created {timestamp} {creation} {filepath}')
 
                             else:

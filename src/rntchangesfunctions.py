@@ -72,11 +72,12 @@ def check_script_path(script, appdata_local=None):
 
 
 # inclusions from this script. temp_dir is the temp_dir for the qt app
-def get_runtime_exclude_list(appdata_local, usrDIR, moduleNAME, flth, dbtarget, cache_f, cache_s, gnupg_home, log_path, dbopt=None, temp_dir=None):
+def get_runtime_exclude_list(appdata_local, usrDIR, moduleNAME, flth, dbopt, dbtarget, cache_f, cache_s, gnupg_home, log_path, other=None, temp_dir=None):
 
-    dir_pth = os.path.join(appdata_local, f"{moduleNAME}_MDY_*")
-    folders = glob.glob(dir_pth)
-    old_searches = [os.path.join(fld, f"{moduleNAME}x") for fld in folders]
+    old_searches = []
+    # dir_pth = os.path.join(appdata_local, f"{moduleNAME}_MDY_*")
+    # folders = glob.glob(dir_pth)
+    # old_searches = [os.path.join(fld, f"{moduleNAME}x") for fld in folders]
 
     ad_results = os.path.join(appdata_local, f'{moduleNAME}x')
     download_results = os.path.join(usrDIR, f'{moduleNAME}x')
@@ -90,6 +91,7 @@ def get_runtime_exclude_list(appdata_local, usrDIR, moduleNAME, flth, dbtarget, 
         ad_results,
         download_results,
         flth,
+        dbopt,
         dbtarget,
         cache_f,
         cache_s,
@@ -100,8 +102,8 @@ def get_runtime_exclude_list(appdata_local, usrDIR, moduleNAME, flth, dbtarget, 
     for entry in old_searches:
         excluded_list.append(entry)
 
-    if dbopt:
-        excluded_list += [dbopt]
+    if other:
+        excluded_list += [other]
     if temp_dir:
         excluded_list += [temp_dir]
 
@@ -145,7 +147,8 @@ def logic(syschg, nodiff, diffrlt, validrlt, thetime, argone, argf, result_outpu
 
 
 # open text editor   # Resource leaks   wait() commun
-def display(dspEDITOR, filepath, syschg, dspPATH):
+def display(dspEDITOR, filepath, dspPATH, syschg):
+
     if not (dspEDITOR and dspPATH):
         return
     if not syschg:
@@ -154,6 +157,7 @@ def display(dspEDITOR, filepath, syschg, dspPATH):
 
     if os.path.isfile(filepath):  # and os.path.getsize(filepath) != 0:
         try:
+
             subprocess.Popen([dspPATH, filepath])  # , shell=True windows **
         except Exception as e:
             print(f"{dspEDITOR} failed. Try setting abs editor path (dspPATH). Error: {e}")
@@ -166,49 +170,47 @@ def resolve_editor(dspEDITOR, dspPATH, toml_file):
         "notepad++": r"C:\Program Files\Notepad++\notepad++.exe"
     }
 
-    display_editor = dspEDITOR
+    dspEDITOR = multi_value(dspEDITOR)
 
-    def get_editor_path(editor_key, dspPATH):
-        if dspPATH:
-            return dspPATH
-        return EDITOR_MAP.get(editor_key.lower())
-
-    def validate_editor(editor_path, editor_key, dspPATH):
-        if os.path.isfile(editor_path):
-            return True
-        if dspPATH:
-            print(f"{editor_key} dspPATH incorrect: {dspPATH}")
-        elif editor_path is not None:
-            print(f"{editor_key} not installed (expected: {editor_path})")
-        elif not editor_path:
-            print(f"Invalid value for dspEDITOR {dspEDITOR}")
-        return False
-
-    editor_key = dspEDITOR.lower()
-    editor_path = None
-
-    if editor_key == "notepad++" and not dspPATH:
-        editor_path = check_installed_app("notepad++", "Notepad++")
-    elif editor_key == "notepad" and not dspPATH:
-        editor_path = shutil.which("notepad.exe")
-
-    if not editor_path:
-
-        editor_path = get_editor_path(editor_key, dspPATH)
-        if not editor_path:
+    if dspEDITOR:  # user wants results output in text editor
+        # verify we have a working one
+        def get_editor_path(editor_key, dspPATH):
             if dspPATH:
-                print(f"Invalid path {dspPATH} for setting dspPATH")
+                return dspPATH
+            return EDITOR_MAP.get(editor_key.lower())
+
+        def validate_editor(editor_path, editor_key, dspPATH):
+            if not editor_path:
+                print(f"{dspEDITOR} not found please specify a dspPATH or path to an editor in settings")
+            elif os.path.isfile(editor_path):
+                return True
+            elif dspPATH:
+                print(f"{editor_key} dspPATH incorrect: {dspPATH}")
+            elif editor_path:
+                print(f"{editor_key} not installed (expected: {editor_path})")
+            else:
+                print(f"Invalid value for dspEDITOR {dspEDITOR}")
+            return False
+
+        editor_key = dspEDITOR.lower()
+        editor_path = None
+
+        if editor_key == "notepad++" and not dspPATH:
+            editor_path = check_installed_app("notepad++", "Notepad++")
+        elif editor_key == "notepad" and not dspPATH:
+            editor_path = shutil.which("notepad.exe")
+
+        if not editor_path:
+
+            editor_path = get_editor_path(editor_key, dspPATH)
+
+            if not validate_editor(editor_path, editor_key, dspPATH):
+                print(f"Couldnt find {dspEDITOR} in path or resolve_editor default hash map. continuing without editor")
+                # update_config(toml_file, "dspEDITOR", "true")  # python version
+                update_toml_values({'display': {'dspEDITOR': False}}, toml_file)
                 return None, None
-            print(f"{dspEDITOR} not found please specify a dspPATH or path to an editor in settings")
 
-        if not validate_editor(editor_path, editor_key, dspPATH):
-            display_editor = False
-            print(f"Couldnt find {dspEDITOR} in path. continuing without editor")
-            # update_config(toml_file, "dspEDITOR", "true")  # python version
-            update_toml_values({'display': {'dspEDITOR': False}}, toml_file)
-            editor_path = ""
-
-    return display_editor, editor_path
+    return dspEDITOR, editor_path
 
 
 def is_excluded(web_list, file_line):
@@ -507,6 +509,10 @@ def find_ps1(command, recent, complete, init, cfr, search_start_dt, user_setting
 
 
 def clear_logs(dirSRC, method, appdata_local, moduleNAME, archivesrh):
+    '''
+        for recentchanges search. it is required to remove all old searches to keep the workspace clean and avoid write problems later.
+        This will erase all types and achieve this result. This used to first copy the old search to the MDY folder in /tmp for later diff
+        retention and check if previous searches is over the limit first. It has been modified for qt moving the previous search to db.  '''
 
     # FLBRAND = datetime.now().strftime("MDY_%m-%d-%y-TIME_%H_%M_%S")  # %y-%m-%d better sorting?
 

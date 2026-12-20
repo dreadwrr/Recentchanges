@@ -82,11 +82,22 @@ def sync_db(dbopt, dbtarget, email, basedir, cache_s, parsedsys, parsedidx, sys_
             mime_hashmap, id_to_mime = get_mime_map(cur)
             # map mime str to an int for database
             parsed_revised, new_mime_rows, next_mime_id = convert_mime_to_int(parsedsys, mime_hashmap, id_to_mime)
-
-            cur.execute("DELETE FROM scan_entries WHERE basedir = ?", (basedir,))
-            cur.execute("DELETE FROM scans WHERE id NOT IN (SELECT DISTINCT scan_id FROM scan_entries)")
             # with open(r"c:\AMD\debugparsedrevised.txt", "w") as f:
             #     f.write("\n".join(map(str, parsed_revised)))
+
+            # clear old scans for basedir
+            # without using foreign keys
+            # cur.execute("DELETE FROM scan_entries WHERE basedir = ?", (basedir,))
+            # cur.execute("DELETE FROM scans WHERE id NOT IN (SELECT DISTINCT scan_id FROM scan_entries)")
+
+            cur.execute("""
+                DELETE FROM scans
+                WHERE id IN (
+                    SELECT DISTINCT scan_id
+                    FROM scan_entries
+                    WHERE basedir = ?
+                )
+            """, (basedir,))
 
             cur.executemany(f"""
                 INSERT OR IGNORE INTO {drive_sys_table} (

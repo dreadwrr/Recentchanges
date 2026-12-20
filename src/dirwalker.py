@@ -289,7 +289,7 @@ def find_created(appdata_local, dbopt, dbtarget, basedir, user, cache_s, email, 
             if t > 0:
                 print('')
                 # print(f"RESULT: {temp_f}")
-                display(dspEDITOR, temp_f, True, dspPATH)
+                display(dspEDITOR, temp_f, dspPATH, True)
             else:
                 print("No results or no new files found")
         else:

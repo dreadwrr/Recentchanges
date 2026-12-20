@@ -2,13 +2,13 @@ import csv
 import logging
 import os
 import stat
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from io import StringIO
 from pathlib import Path
 from typing import Dict
 from .config import get_json_settings
-from .config import load_toml
 from .configfunctions import get_config
 from .configfunctions import find_user_folder
 from .fileops import calculate_checksum
@@ -25,7 +25,7 @@ from .pyfunctions import epoch_to_date
 from .pyfunctions import epoch_to_str
 from .pyfunctions import fmt
 from .pyfunctions import user_path
-# 08/20/2026
+# 12/19/2026
 
 
 EXEC_EXTN = (".exe", ".msi", ".bat", ".com")
@@ -50,15 +50,15 @@ class ConfigData:
 
 
 def get_config_data(appdata_local, usr):
-    ''' read and return the configs for dirwalker to avoid passing too many arguments '''
-    toml_file, json_file, _ = get_config(appdata_local, usr, platform="Windows")
-
+    '''
+        read the config for dirwalker to avoid passing too many arguments
+        return configs files toml, json and log file'''
+    config, toml_file, json_file, _ = get_config(appdata_local, usr, platform="Windows")
+    if not config:
+        sys.exit(1)
     usrDIR = find_user_folder("Desktop")
     if usrDIR is None:
         print("Could not find user Desktop folder")
-        return None
-    config = load_toml(toml_file)
-    if not config:
         return None
     exclDIRS = user_path(config['search']['exclDIRS'], usr)
     nogo = user_path(config['shield']['nogo'], usr)

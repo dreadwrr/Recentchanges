@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomlkit
 try:
     import pwd  # linux
 except ImportError:
@@ -10,16 +11,21 @@ except ImportError:
 from pathlib import Path
 from .config import dump_j_settings
 from .config import get_json_settings
+from .config import load_toml
 
 
 # app location if files are moved to a src or separate directory its the one below it
 def find_install():
+    # if os.environ.get("APPDIR"):
+    #     return Path(os.environ["APPDIR"]) / "usr/bin"
     if getattr(sys, "frozen", False) or "__compiled__" in globals():
         return Path(sys.argv[0]).resolve().parent
     return Path(__file__).resolve().parent.parent
 
 
-def find_gnupg_home(json_file, j_settings=None, iqt=False):
+def find_gnupg_home(json_file, gpg_home=None, j_settings=None, iqt=False):
+    if isinstance(gpg_home, Path):
+        gpg_home = str(gpg_home)
     """ try to find gnupg home for exclusion purposes in build index """
     if not j_settings and j_settings is not None:
         print("find_gnupg_home warning json file was empty")
@@ -30,12 +36,16 @@ def find_gnupg_home(json_file, j_settings=None, iqt=False):
 
         gnupg_home = j_settings.get("gnupghome")
         if gnupg_home:
-            gpg_home = os.environ.get("GNUPGHOME")
+
+            if not gpg_home:
+                gpg_home = os.environ.get("GNUPGHOME")
+
             if gpg_home and gpg_home != gnupg_home:
                 j_settings["gnupghome"] = gpg_home
                 gnupg_home = gpg_home
                 if not iqt:
                     dump_j_settings(j_settings, json_file)
+
         else:
             result = subprocess.run(["gpgconf", "--list-dirs", "homedir"], capture_output=True, text=True)
             if result.returncode == 0:
@@ -155,7 +165,11 @@ def ensure_default_utils():
             text=True,
             check=True
         ).stdout
-    except Exception as e:
+    except FileNotFoundError:
+        raise RuntimeError("Find not found version 4.8.0 or above required")
+    except subprocess.CalledProcessError as e:
+        output = e.stdout + e.stderr
+        print(output)
         raise RuntimeError(f"Unable to validate GNU find: {type(e).__name__} {e}")
 
     if "GNU findutils" not in out:
@@ -186,14 +200,15 @@ def get_xdg_runtime(uid):
 
 def get_config(appdata_local=None, user=None, platform="Windows"):
     """ user configuration location """
-    config_copy = "config (copy).toml"
-    json_copy = "usrprofile (copy).json"
 
     if not appdata_local:
         appdata_local = find_install()
+    config_copy = "config (copy).toml"
     config_home = appdata_local / "config"
     default_conf = config_home / config_copy
-    default_json = config_home / json_copy
+
+    # json_copy = "usrprofile (copy).json"
+    # default_json = config_home / json_copy
 
     if platform.lower() == "windows":
         if not user:
@@ -202,26 +217,17 @@ def get_config(appdata_local=None, user=None, platform="Windows"):
         toml_file = config_home / "config.toml"
         json_file = config_home / "usrprofile.json"
 
-        toml_missing = not toml_file.is_file()
-        json_missing = not json_file.is_file()
-        # first_time_setup = toml_missing and json_missing
+        config = get_toml(toml_file, default_conf, "config.toml", "configuration", user, first_time_setup=True, platform="windows")
 
-        if toml_missing and default_conf.is_file():
-            shutil.copy(default_conf, toml_file)
-
-        if json_missing and default_json.is_file():
-            shutil.copy(default_json, json_file)
-
-        # if first_time_setup:
-        #     ensure_default_utils()
-
-        if toml_file.is_file():
-            return toml_file, json_file, user
-        raise FileNotFoundError(f"Unable to find config.toml config file in {config_home}")
+        return config, toml_file, json_file, user
+        # if not config and not toml_file.is_file():
+        #   raise FileNotFoundError(f"Unable to find config.toml config file in {config_home}")
 
     if platform.lower() == "linux":
 
         user, uid, gid, home_dir = user_info(user)
+
+        xdg_state = os.environ.get("XDG_STATE_HOME")
 
         xdg_config = os.environ.get("XDG_CONFIG_HOME")
 
@@ -239,31 +245,34 @@ def get_config(appdata_local=None, user=None, platform="Windows"):
             config_home = Path(default_conf_home)
 
         config_local = config_home / "recentchanges"
-
+        os.makedirs(config_local, mode=0o755, exist_ok=True)
         toml_file = config_local / "config.toml"
         json_file = config_local / "usrprofile.json"
 
-        os.makedirs(config_local, mode=0o755, exist_ok=True)
-        toml_missing = not toml_file.is_file()
-        json_missing = not json_file.is_file()
-        first_time_setup = toml_missing and json_missing
-
-        if toml_missing and default_conf.is_file():
-            shutil.copy(default_conf, toml_file)
-            if user != "root":
-                if os.path.isfile(toml_file):
-                    os.chown(toml_file, uid, gid)
-
-        if json_missing and default_json.is_file():
-            shutil.copy(default_json, json_file)
-            if user != "root":
-                if os.path.isfile(json_file):
-                    os.chown(json_file, uid, gid)
-
-        if first_time_setup:
-            ensure_default_utils()
+        config = get_toml(toml_file, default_conf, "config.toml", "configuration", user, uid, gid, first_time_setup=True, platform="linux")
 
         xdg_runtime = get_xdg_runtime(uid)
-        if toml_file.is_file():
-            return toml_file, json_file, home_dir, xdg_config, xdg_runtime, user, uid, gid
-        raise FileNotFoundError(f"Unable to find config.toml config file in {config_local}")
+        return config, toml_file, json_file, home_dir, xdg_config, xdg_runtime, xdg_state, user, uid, gid
+        # if not config and not toml_file.is_file():
+        #   raise FileNotFoundError(f"Unable to find config.toml config file in {config_home}")
+
+
+def get_toml(toml_file: Path, default_toml: Path, config_name: str, name: str, user: str, uid: int | None = None, gid: int | None = None, first_time_setup=False, platform="windows") -> tomlkit.TOMLDocument | bool | None:
+    '''
+        if the toml is not found copy default and try again '''
+    config = load_toml(toml_file)
+    # toml not found copy and load the default
+    if config is False:
+        if first_time_setup:
+            ensure_default_utils()  # if config file is missing its a good time to check for first time setup or requirements
+        if default_toml.is_file():
+            shutil.copy(default_toml, toml_file)
+            config = load_toml(toml_file)
+            if platform == "linux" and user != "root":
+                if os.path.isfile(toml_file):
+                    os.chown(toml_file, uid, gid)
+        else:
+            # config_local = toml_file.parent
+            # raise FileNotFoundError(f"Unable to find {config_name} config file in {config_local}")
+            print("No default", name, "found at", default_toml)
+    return config

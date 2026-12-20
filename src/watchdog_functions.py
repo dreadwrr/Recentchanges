@@ -41,7 +41,7 @@ def file_lineout(payload, lockfile, logger):
     # block until lock
     # msvcrt.locking(lock_file.fileno(), msvcrt.LK_LOCK, 1)
     # lock_ = True
-    if checks and size and size > CSZE:
+    if checks and size:  # and size > CSZE: # 11/22/2026
         with open(CACHE_F, 'a') as f:
             f.write(cache_data + '\n')
 
@@ -133,8 +133,7 @@ def get_specs(action, entry, path, output_file, CACHE_F, lockfile, algo, created
             return
         elif not size:
             return
-        del created_seen[path]
-
+        created_seen.pop(path, None)  # del created_seen[path]
     if sym != "y":
 
         resolve_owner_data = file_owner(path, log_q, logger=logger)
@@ -192,7 +191,7 @@ def get_specs(action, entry, path, output_file, CACHE_F, lockfile, algo, created
         #
         #                                              timestamp   mtime_us
         # the check in this app uses - checksum|size|modified_time|modified_ep|root
-        out_str = f"{inode}|{size}|{mtime_us}\t{checks}\t{entropy}\t{mime}\t{path}"
+        out_str = f"{inode}|{size}|{mtime_us}\t{checks}\t{entropy}\t{mime}\t{mtime.strftime(fmt)}\t{path}"
 
         # always write to output_file so can diagnose ***
         # mt, ct, ats and lmt is format "date time"
@@ -245,14 +244,14 @@ def shandle(action, event, entry, path, start_time, created_seen, log_q, logger)
     # the unusual. maybe some other app? creation event write partial in place -> move event dest but dest isnt in created_seen src is.
     if src in created_seen:
 
-        del created_seen[src]
-
+        created_seen.pop(src, None)  # del created_seen[src]
         emit_log("DEBUG", f"handle_file {action} unusual src was in created_seen on move after created file. src: {src} dest or file: {path}", log_q, logger=logger)
 
     # the usual. firefox and others normal for downloaded file. creation event makes final file src 0 bytes -> writes a partial -> move event dest atomic with full file
     elif path in created_seen:
 
-        del created_seen[path]
+        # del created_seen[path]
+        created_seen.pop(path, None)
 
     else:
         # does it look like a creation event?

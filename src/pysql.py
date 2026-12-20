@@ -135,7 +135,9 @@ def create_scan_tables(c):
         'basedir TEXT',
         *COLUMNS,
         'count INTEGER',
-        'mtime_us INTEGER'
+        'mtime_us INTEGER',
+        '''FOREIGN KEY (scan_id) REFERENCES scans(id)
+            ON DELETE CASCADE'''
     ]
 
     col_str = ',\n      '.join(columns)
@@ -208,6 +210,7 @@ def create_conn(database, key_file, email, key=None):
         p[:] = b'\x00' * len(p)
         conn = sqlcipher3.connect(database)
         conn.set_key(k)
+        conn.execute("PRAGMA foreign_keys = ON")
         k[:] = b'\x00' * len(k)
 
         # conn.execute(f'PRAGMA key = "x\'{p.hex()}\'"')
@@ -505,9 +508,20 @@ def clear_sys_profile(conn, cur, basedir, sys_tables, cache_table, systimeche, l
             cur.execute(f"DROP TABLE IF EXISTS {tbl}")
 
         # 06/15/2026 remove scan history for the profile
+        # without using foreign keys
+        # cur.execute("DELETE FROM scan_entries WHERE basedir = ?", (basedir,))
+        # cur.execute("DELETE FROM scans WHERE id NOT IN (SELECT DISTINCT scan_id FROM scan_entries)")
 
-        cur.execute("DELETE FROM scan_entries WHERE basedir = ?", (basedir,))
-        cur.execute("DELETE FROM scans WHERE id NOT IN (SELECT DISTINCT scan_id FROM scan_entries)")
+        # 12/18/2026
+        # use foreign keys
+        cur.execute("""
+            DELETE FROM scans
+            WHERE id IN (
+                SELECT DISTINCT scan_id
+                FROM scan_entries
+                WHERE basedir = ?
+            )
+        """, (basedir,))
 
         conn.commit()
         # for tbl in (del_tables):

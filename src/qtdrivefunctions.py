@@ -390,7 +390,7 @@ def setup_drive_settings(basedir, key, driveTYPE, toml_file, user_json=None, j_s
             dump_j_settings(j_settings, user_json)
         elif key:
             set_json_settings({"idx_suffix": key, "drive_id_model": drive_id_model, "mount_of_index": basedir, "model_type": model_type, "drive_type": drive_type}, drive=basedir, filepath=user_json)
-
+        # change_perm(user_json, uid, gid)
     print(f"model {drive_id_model}")
     print(f"model_type {model_type}")
     print(f"drive_type {drive_type}")
@@ -400,7 +400,8 @@ def setup_drive_settings(basedir, key, driveTYPE, toml_file, user_json=None, j_s
 def get_cache_files(basedir, dbopt, dbtarget, cache_s, json_file, user, email, j_settings=None, partguid=None, iqt=False):
 
     suffix = "c"
-    cache_file = systimeche = None
+    cache_file = None
+    systimeche = None
 
     # qt gui initial load json
     # this avoids loading json unnecessarily for commandline if basedir is "C:\\"
@@ -412,14 +413,6 @@ def get_cache_files(basedir, dbopt, dbtarget, cache_s, json_file, user, email, j
             j_settings.update(jdata)
 
     if basedir != "C:\\":
-
-        # command line
-        if not iqt:
-            if j_settings is None:
-                j_settings = get_json_settings(None, None, json_file)  # original left for legacy
-            elif not j_settings:
-                jdata = get_json_settings(None, None, json_file)
-                j_settings.update(jdata)
 
         if not os.path.exists(basedir):
             print("setup_drive_setting setting drive:", basedir)

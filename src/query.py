@@ -7,7 +7,6 @@ from collections import Counter
 from datetime import datetime
 from math import sin, cos, atan2, pi
 from pathlib import Path
-from .config import load_toml
 from .configfunctions import find_install
 from .configfunctions import get_config
 from .gpgcrypto import check_for_gpg
@@ -21,7 +20,7 @@ from .pysql import get_mime_map
 from .rntchangesfunctions import name_of
 from .rntchangesfunctions import set_gpg
 # from .rntchangesfunctions import cprint
-# 08/23/2026
+# 12/19/2026
 
 
 # see config.toml cache clear patterns for db
@@ -104,7 +103,7 @@ def clock_average(rows):
         n += 1
 
     if n == 0:
-        return "N/A"
+        return "N/A", "N/A"
 
     angle = atan2(sum_sin, sum_cos)
     if angle < 0:
@@ -167,8 +166,7 @@ def main(appdata_local=None, user=None, email=None, reset=None, database=None, l
             print("Unable to verify gpg in path. Likely path was partially initialized. quitting")
             return 1
 
-        toml_file, json_file, usr = get_config(appdata_local, user, platform="Windows")
-        config = load_toml(toml_file)
+        config, toml_file, json_file, usr = get_config(appdata_local, user, platform="Windows")
         if not config:
             return 1
         email = config['backend']['email']
@@ -271,7 +269,7 @@ def main(appdata_local=None, user=None, email=None, reset=None, database=None, l
                         log_fn(f'Searches {c}')
                         log_fn("")
                         cur.execute('''
-                        SELECT filename, mime_id
+                        SELECT DISTINCT filename, mime_id
                         FROM logs
                         WHERE TRIM(filename) != ''
                         ''')  # Ext
@@ -384,10 +382,10 @@ def main(appdata_local=None, user=None, email=None, reset=None, database=None, l
                             for filename, count in top_5_filenames:
                                 log_fn(f'{count} {filename}')
                         log_fn("")
-                        # ctext = "\033[1;32mFilter\033[0m"
-                        ctext = "\033[31mFilter\033[0m"
-                        log_fn(ctext)
                         if os.path.isfile(flth):
+                            # ctext = "\033[1;32mFilter\033[0m"
+                            ctext = "\033[31mFilter\033[0m"
+                            log_fn(ctext)
                             with open(flth, 'r') as file:
                                 for line in file:
                                     if database:

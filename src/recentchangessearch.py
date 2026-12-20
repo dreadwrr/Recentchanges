@@ -1,5 +1,5 @@
 #! python3
-#   Windows 10 / 11                                                                11/07/2026
+#   Windows 10 / 11                                                                12/04/2026
 #   recentchanges. Developer buddy      recentchanges/ recentchanges search
 #   Provide ease of pattern finding ie what files to block we can do this a number of ways
 #   1) if a file was there (many as in more than a few) and another search lists them as deleted its either a sys file or not but unwanted nontheless
@@ -31,7 +31,7 @@ import tempfile
 import time
 from datetime import datetime, timedelta
 from . import processha
-from .config import load_toml
+from .config import load_j_settings
 from .configfunctions import check_config
 from .configfunctions import find_install
 from .configfunctions import find_user_folder
@@ -64,7 +64,6 @@ from .rntchangesfunctions import find_ps1
 from .rntchangesfunctions import find_scan
 from .rntchangesfunctions import get_runtime_exclude_list
 from .rntchangesfunctions import logic
-from .rntchangesfunctions import multi_value
 from .rntchangesfunctions import name_of
 from .rntchangesfunctions import removefile
 from .rntchangesfunctions import resolve_editor
@@ -99,11 +98,13 @@ pstsrg with postop and scanIDX 65 - 75%
 
 
 def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None, dtype=None, dbopt=None, cache_s=None, post_OP=False, dspPATH=None):
-
+    # t = time.perf_counter()
     appdata_local = find_install()  # appdata software install aka workdir
-    toml_file, json_file, usr = get_config(appdata_local, usr, platform="Windows")
-
+    config, toml_file, json_file, usr = get_config(appdata_local, usr, platform="Windows")
+    if not config:
+        return 1
     script_dir = appdata_local / "scripts"
+
     flth_frm = appdata_local / "flth.csv"
     dbtarget_frm = appdata_local / "recent.gpg"
     cache_f_frm = appdata_local / "ctimecache.gpg"
@@ -113,11 +114,6 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
     cache_f = str(cache_f_frm)
     cache_s_str = str(cache_s_frm)
 
-    j_settings = {}  # convenience for commandline if basedir other than C:\\ always have available.
-    # if basedir is C:\\ doesnt not touch json for speed as its set that way most of the time **
-    config = load_toml(toml_file)
-    if not config:
-        return 1
     feedback = config['analytics']['feedback']
     analytics = config['analytics']['analytics']
     email = config['backend']['email']
@@ -132,8 +128,6 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
     suppress = config['diagnostics']['suppress']
     postop = config['diagnostics']['postop']
     dspEDITOR = config['display']['dspEDITOR']
-    if dspEDITOR:
-        dspEDITOR = multi_value(dspEDITOR)
     dspPATH_frm = config['display']['dspPATH']
     compLVL = config['logs']['compLVL']
     ll_level = config['logs']['logLEVEL']
@@ -158,10 +152,16 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
 
     # init
 
+    # convenience for commandline if basedir other than C:\\ always have available.
+    # if basedir is C:\\ doesnt not touch json for speed as its set that way most of the time **
+    j_settings = {}
+    load_j_settings(basedir, appdata_local, json_file, j_settings, usr, platform="Windows", iqt=False)
+
     gnupg_home = None
 
     if iqt:
-        basedir = drive
+        basedir = drive  # original passed from qt
+
         driveTYPE = driveTYPE_frm
         if dtype in ("HDD", "SSD"):
             driveTYPE = dtype
@@ -171,21 +171,21 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
         postop = post_OP
         dspPATH = dspPATH
     else:
+
         if shutil.which("gpg") is None:
             gpg_path, gnupg_home = set_gpg(appdata_local, "gpg")
         if not check_for_gpg():
-            fstr = (
+            print(
                 "Unable to verify gpg in path. Likely path was partially initialized. quitting \n"
                 "a gpg4win installation required or local gpg in ./gpg need for GPG encryption \n"
             )
-            print(fstr)
             return 1
 
-        dspPATH = ""
-        if dspEDITOR:  # user wants results output in text editor
-            dspEDITOR, dspPATH = resolve_editor(dspEDITOR, dspPATH_frm, toml_file)  # verify we have a working one
-            if dspEDITOR is None:
-                return 1
+        # dspPATH = ""
+        # if dspEDITOR:  # user wants results output in text editor
+        #     dspEDITOR, dspPATH = resolve_editor(dspEDITOR, dspPATH_frm, toml_file)  # verify we have a working one
+        #     if not dspEDITOR and not dspPATH:
+        #         return 1
 
         outfile = name_of(dbtarget, '.db')
         dbopt = os.path.join(appdata_local, outfile)
@@ -300,23 +300,10 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
 
         cfr = decr_ctime(cache_f)
 
-        start = time.time()
-
         # make a named tuple to pass less args
         logging_values = (log_file, ll_level, appdata_local, tempwork, scr, cerr, cache_f, cache_s, json_file, gnupg_home)  # append to so pass less args in pstsrg
 
         setup_logger(log_file, logging_values[1], "MAIN")
-
-        # initialize
-
-        # load hashes into the cache of created files from watchdog service
-        # if xRC
-        home_dir = ""
-
-        created = init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, tempwork, gnupg_home, cfr, xRC, _time, checksum,
-                                     usr, moduleNAME, log_file, ll_level, supbrwLIST, algo=checkMETHOD, platform="Windows")
-
-        # other options could build directory map from mft use fsutil and check usn jrnl for created filed but is too complex and also takes up size for another dbs
 
         if argone != "search":
             thetime = argone
@@ -377,8 +364,27 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
 
         # Main search
 
-        current_time = datetime.now()
-        search_start_dt = (current_time - timedelta(minutes=search_time))
+        # current_time = datetime.now()
+        # search_start_dt = (current_time - timedelta(minutes=search_time))
+
+        # initialize
+
+        start_dt = datetime.now()
+        start = start_dt.timestamp()  # time.time()
+        search_start_dt = (start_dt - timedelta(minutes=search_time))
+
+        # t2 = time.perf_counter()
+        # print(f'elasped {t2 - t:.3f} seconds')
+
+        # load hashes into the cache of created files from watchdog service
+        # if xRC
+        home_dir = ""
+        tout_start = search_start_dt.strftime(fmt)
+        created = init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, tempwork, gnupg_home, cfr, tout_start, xRC, _time, checksum,
+                                     usr, moduleNAME, log_file, ll_level, supbrwLIST, algo=checkMETHOD, platform="Windows")
+
+        # other options could build directory map from mft use fsutil and check usn jrnl for created filed but is too complex and also takes up size for another db
+
         logger = logging.getLogger("FSEARCH")
 
         # Windows default - Powershell
@@ -490,7 +496,7 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
         deduped = list(seen.values())
 
         # inclusions from this script /  sort -u
-        exclude_patterns = get_runtime_exclude_list(appdata_local, usrDIR, moduleNAME, flth, dbtarget, cache_f, cache_s, gnupg_home, str(log_file))
+        exclude_patterns = get_runtime_exclude_list(appdata_local, usrDIR, moduleNAME, flth, dbopt, dbtarget, cache_f, cache_s, gnupg_home, str(log_file))
 
         def filepath_included(filepath, exclude_patterns):
             filepath = filepath.lower()
@@ -609,6 +615,8 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
                 return 1
 
             p = get_cipher_key(dbtarget, email)
+            if not p:
+                return 1  # key missing or broken
             k = wrap_key(p)
             p = b'\x00' * len(p)
 
@@ -626,16 +634,17 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
                 try:
                     conn = sqlcipher3.connect(dbopt)  # conn = create_conn(dbopt, dbtarget, email, key=k)
                     conn.set_key(k)
+                    conn.execute("PRAGMA foreign_keys = ON")
                 except Exception as e:
                     print(f'failed with error: {e}')
                     print()
                     print("Unable to connect to database and do hybrid analysis")
                     return 1
 
-            conn.execute("PRAGMA foreign_keys = ON")
+            # conn.execute("PRAGMA foreign_keys = ON")  foreign keys set in create_db from create_conn
             c = conn.cursor()
 
-            if move_searches(c, logf, oldsort, argone, argf, current_time, flsrh, validrlt, archivesrh, fmt):
+            if move_searches(c, logf, oldsort, argone, argf, search_start_dt, flsrh, validrlt, archivesrh, fmt):
                 conn.commit()
 
             diff_file = os.path.join(dirSRC, moduleNAME + flnmdff)
@@ -706,8 +715,10 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
             if analytics:
                 if dbopt not in ("new_database", "encr_error", "db_error"):  # "new_profile" would be not to scan index as it was just made
                     valid_data = True
-                    if ha_total_time:
-                        print("Hanly total time:", format(ha_total_time, ".3f"), "seconds", "logger:", format(logger_total_time, ".4f"), "seconds")
+
+                    # see hanly python overhead
+                    # if ha_total_time:
+                    #     print("Hanly total time:", format(ha_total_time, ".3f"), "seconds", "logger:", format(logger_total_time, ".4f"), "seconds")
 
             # Diff output to user
 
@@ -793,7 +804,8 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
         try:
 
             logic(syschg, nodiff, diffrlt, validrlt, thetime, argone, argf, result_output, filename, flsrh, method)  # feedback
-            display(dspEDITOR, result_output, syschg, dspPATH)  # open text editor?
+            dspEDITOR, dspPATH = resolve_editor(dspEDITOR, dspPATH_frm, toml_file)
+            display(dspEDITOR, result_output, dspPATH, syschg)  # open text editor?
         except Exception as e:
             print(f"Error in logic or display {type(e).__name__} : {e} ")
 

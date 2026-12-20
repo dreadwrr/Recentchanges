@@ -9,6 +9,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from concurrent.futures.process import BrokenProcessPool
 from . import logs
 from .fsearchfunctions import upt_cache
+from .pyfunctions import fmt
 # Get metadata hash of files and return array 08/03/2026
 
 
@@ -178,7 +179,7 @@ def process_results(results, cache_f):
         if cwrite:
 
             for res in cwrite:
-                time_stamp = res[0].strftime("%Y-%m-%d %H:%M:%S")
+                time_stamp = res[0].strftime(fmt)
                 file_path = res[1]
                 checks = res[5]
                 entropy = res[6]

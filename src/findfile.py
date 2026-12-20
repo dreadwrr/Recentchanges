@@ -9,7 +9,6 @@ import zipfile
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
-from .config import load_toml
 from .configfunctions import get_config
 from .dirwalkerfunctions import files_search
 from .findfileparser import build_parser
@@ -22,7 +21,7 @@ from .rntchangesfunctions import filter_lines_from_list
 from .rntchangesfunctions import get_runtime_exclude_list
 from .rntchangesfunctions import removefile
 from .rntchangesfunctions import search_pwsh
-# 06/19/2026
+# 11/29/2026
 
 
 def archive_failure_blk(result, file_list):
@@ -247,8 +246,7 @@ def main(localappdata, action, filename, extension, basedir, usr, dspEDITOR, dsp
 
     log_file = localappdata / "logs" / "errs.log"
 
-    toml_file, json_file, usr = get_config(localappdata, usr, platform="Windows")
-    config = load_toml(toml_file)
+    config, toml_file, json_file, usr = get_config(localappdata, usr, platform="Windows")
     if not config:
         return 1
     exclDIRS = user_path(config['search']['exclDIRS'], usr)
@@ -366,10 +364,12 @@ def main(localappdata, action, filename, extension, basedir, usr, dspEDITOR, dsp
             if cutoffTIME is not None and downloads:
 
                 flth_frm = localappdata / "flth.csv"  # filter hits
-                dbtarget_frm = localappdata / "recent.gpg"  # database
+                dbopt_frm = localappdata / "recent.db"  # database
+                dbtarget_frm = localappdata / "recent.gpg"  # keyfile
                 cache_f_frm = localappdata / "ctimecache.gpg"
                 cache_s_frm = localappdata / "systimeche.gpg"
                 flth = str(flth_frm)
+                dbopt = str(dbopt_frm)
                 dbtarget = str(dbtarget_frm)
                 cache_f = str(cache_f_frm)
                 cache_s = str(cache_s_frm)
@@ -378,8 +378,8 @@ def main(localappdata, action, filename, extension, basedir, usr, dspEDITOR, dsp
                 gnupg_home = None
 
                 arch_exclude = get_runtime_exclude_list(
-                    localappdata, usrDIR, moduleNAME, flth, dbtarget, cache_f, cache_s,
-                    gnupg_home, str(log_file), recent_files, temp_dir=temp_dir
+                    localappdata, usrDIR, moduleNAME, flth, dbopt, dbtarget, cache_f, cache_s,
+                    gnupg_home, str(log_file), other=recent_files, temp_dir=temp_dir
                 )
 
                 res = comp_archive(
@@ -388,7 +388,7 @@ def main(localappdata, action, filename, extension, basedir, usr, dspEDITOR, dsp
                     winrarcmode, strip
                 )
 
-            display(dspEDITOR, recent_files, True, dspPATH)
+            display(dspEDITOR, recent_files, dspPATH, True)
             if res != 0:
                 pass
                 # return 1
