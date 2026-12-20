@@ -4,7 +4,7 @@ import sys
 def get_vrn(flg):
     if flg in ("-v", "--version"):
 
-        print("version 6.8.0.0 h&k enterprisez 12/17/2026")
+        print("version 6.8.0.0 h&k enterprisez 12/20/2026")
         print
         print("recentchanges aka Developer buddy")
         print
@@ -52,7 +52,7 @@ def get_vrn(flg):
         print("Inverse the search")
         print()
         print("rnt.bat shortcut for recentchanges")
-        print("rnt \t\t\tdoesnt inverse output AppData")
+        print("rnt \t\t\tsearch for filtered rather than unfiltered files AppData")
         print("rnt search \t\tsearch for filtered rather than unfiltered files\t\t\t output Desktop")
         print("rnt search myfile.txt\tsearch for unfiltered rather than filtered files\t\t\t . ")
         print()
