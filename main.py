@@ -81,7 +81,6 @@ from src.qtfunctions import clear_from_extn_tbl
 from src.qtfunctions import command_prompt
 from src.qtfunctions import commit_note_history
 from src.qtfunctions import fill_extensions
-from src.qtfunctions import get_help
 from src.qtfunctions import get_history_view
 from src.qtfunctions import has_log_data
 from src.qtfunctions import has_sys_data
@@ -114,6 +113,7 @@ from src.rntchangesfunctions import set_gpg
 from src.rntchangesfunctions import time_convert
 from src.rntchangesfunctions import windows_version
 from src.ui_mainwindow import Ui_MainWindow
+from src.version_query import get_vrn
 from src.wmipy import get_disk_and_volume_for_drive
 from src.wmipy import get_mounted_partitions
 from src.wmipy import validmft
@@ -553,7 +553,11 @@ class MainWindow(QMainWindow):
         self.ui.actionDrive_read_test.triggered.connect(self.execute_benchmark)
         self.ui.actionAbout.triggered.connect(lambda: help_about(self.lclhome, self.ui.hudt, self.app_version))
         self.ui.actionResource.triggered.connect(self.open_resource)
-        self.ui.actionHelp.triggered.connect(lambda: get_help(self.lclhome, self.ui.hudt))
+
+        # from src.qtfunctions import get_help
+        # self.ui.actionHelp.triggered.connect(lambda: get_help(self.lclhome, self.ui.hudt))
+        # self.ui.actionHelp.triggered.connect(lambda: get_vrn("-h"))
+        self.ui.actionHelp.triggered.connect(self.get_help)
         # end Menu bar
 
         # # 1 left <
@@ -599,6 +603,7 @@ class MainWindow(QMainWindow):
         self.ui.ftimebf.clicked.connect(lambda checked=False, s=self.ui.ftimebf: self.tsearch(s, True))
         self.ui.stimeb.clicked.connect(lambda checked=False, s=self.ui.stimeb: self.tsearch(s))
         self.ui.stimebf.clicked.connect(lambda checked=False, s=self.ui.stimebf: self.tsearch(s, True))
+        self.ui.combftimeout.currentTextChanged.connect(self.update_combftimeout_tooltip)
         # New than search
         self.ui.ntsb.clicked.connect(self.ntsearch)
         self.ui.ntbrowseb.clicked.connect(self.ntsearch)
@@ -1572,6 +1577,15 @@ class MainWindow(QMainWindow):
         # for key, v in keys.items():
         #     hudt(f'{key}: {v}')
         # print(f'\nindex: {self.basedirs.current_index}\n')
+
+    def get_help(self):
+        self.ui.hudt.clear()
+        get_vrn("-h")
+
+    def update_combftimeout_tooltip(self, value):
+        # t = self.ui.combftimeout.currentText()
+        value = "recentchanges output" if value == "Appdata" else "recentchanges search output"
+        self.ui.combftimeout.setToolTip(value)
 
     def set_dirtybit(self):
         self.dirtybit = True
