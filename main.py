@@ -5,6 +5,7 @@ import multiprocessing
 import os
 import re
 import shutil
+import subprocess
 import sys
 # 05/30/2026 this can bypass prevent cp1252 unicode error
 if hasattr(sys.stdout, "reconfigure"):
@@ -22,13 +23,13 @@ from src.alarmclock import AlarmClock
 from src.calculator import SCalculator
 from src.config import dump_j_settings
 from src.config import dump_toml
+from src.config import load_j_settings
 from src.config import load_toml
 from src.config import update_dict
 from src.config import update_j_settings
 from src.config import update_toml_setting
 from src.config import update_toml_values
 from src.configfunctions import check_config
-from src.configfunctions import find_gnupg_home
 from src.configfunctions import find_user_folder
 from src.configfunctions import get_config
 from src.dbmexec import DBMexec
@@ -106,7 +107,6 @@ from src.rntchangesfunctions import check_utility
 from src.rntchangesfunctions import display
 from src.rntchangesfunctions import get_diff_file
 from src.rntchangesfunctions import is_admin
-from src.rntchangesfunctions import multi_value
 from src.rntchangesfunctions import name_of
 from src.rntchangesfunctions import removefile
 from src.rntchangesfunctions import resolve_editor
@@ -484,7 +484,7 @@ class MainWindow(QMainWindow):
 
         if self.alarmCOLOR == "":
             self.alarmCOLOR = None
-        self.ui.widget = AlarmClock(self, theme=self.alarmCOLOR, _24hformat=self.alarm_24h, sound_file=sound_path, sound_set_file=sound_set_path)
+        self.ui.widget = AlarmClock(appdata_local=self.lclhome, theme=self.alarmCOLOR, _24hformat=self.alarm_24h, sound_file=sound_path, sound_set_file=sound_set_path, parent=self)
 
         layout.addWidget(self.ui.widget, *position)
         # self.ui.widget.setMinimumSize(QSize(539, 128))
@@ -538,12 +538,12 @@ class MainWindow(QMainWindow):
         self.ui.actionUpdates.triggered.connect(lambda: check_for_updates(self.app_version, "dreadwrr", "Recentchanges", self))
 
         self.ui.actionCommands.triggered.connect(lambda: show_cmddoc(self.command_file, self.lclhome, self.default_gpg, self.gpg_path, self.gnupg_home, self.email, self.systimeche, self.ui.hudt))
-        self.ui.actionQuick1.triggered.connect(lambda: display(self.dspEDITOR, self.command_file, True, self.dspPATH))
+        self.ui.actionQuick1.triggered.connect(lambda: display(self.dspEDITOR, self.command_file, self.dspPATH, True))
         self.ui.actionDiag1.triggered.connect(self.show_status)
         self.ui.actionWatchdog.triggered.connect(self.load_watchdog)
         self.ui.actionStop_watchdog.triggered.connect(self.stop_watchdog)
-        self.ui.actionFile_creation_log.triggered.connect(lambda: display(self.dspEDITOR, self.inotify_creation_file, True, self.dspPATH))  # lambda: load_explorer(self.lclscripts))  #
-        self.ui.actionLogging.triggered.connect(lambda: display(self.dspEDITOR, self.log_path, True, self.dspPATH))
+        self.ui.actionFile_creation_log.triggered.connect(lambda: display(self.dspEDITOR, self.inotify_creation_file, self.dspPATH, True))  # lambda: load_explorer(self.lclscripts))  #
+        self.ui.actionLogging.triggered.connect(lambda: display(self.dspEDITOR, self.log_path, self.dspPATH, True))
 
         self.ui.actionCalculator.triggered.connect(self.open_calculator)
         self.ui.actionScientific_calculator.triggered.connect(lambda _: self.open_calculator("scientific"))
@@ -581,7 +581,7 @@ class MainWindow(QMainWindow):
         menu.addAction("Launch Cmd Prompt", lambda: command_prompt(self.lclhome, popPATH=self.popPATH))
         menu.addAction("Launch Powershell", lambda: load_pshell(self.lclhome, popPATH=self.popPATH))
         menu.addSeparator()
-        menu.addAction("Filter", lambda: display(self.dspEDITOR, self.filter_file, True, self.dspPATH))
+        menu.addAction("Filter", lambda: display(self.dspEDITOR, self.filter_file, self.dspPATH, True))
         menu.addAction("Clear Hudt", lambda: self.ui.hudt.clear())
         menu.addAction("List fonts", lambda: available_fonts(self.ui.hudt))
         menu.addAction("Add to path", lambda: set_path(self.lclhome))
@@ -1180,12 +1180,9 @@ class MainWindow(QMainWindow):
 
                 dspPATH = self.dspPATH
                 if dspEDITOR != self.dspEDITOR or new_dspPATH != dspPATH_frm:
-                    dspPATH = ""
-                    if dspEDITOR:
-                        dspEDITOR = multi_value(dspEDITOR)
-                        dspEDITOR, dspPATH = resolve_editor(dspEDITOR, new_dspPATH, toml)
-                        if dspEDITOR is None:
-                            raise ConfigurationError
+                    dspEDITOR, dspPATH = resolve_editor(dspEDITOR, new_dspPATH, toml)
+                    if dspEDITOR is None:
+                        raise ConfigurationError
 
                 is_pwrshell = False
                 if pwrshell != self.pwrshell:
@@ -3822,9 +3819,7 @@ def start_main_window():
     cache_s = str(cache_s_frm)
     cache_s_str = str(cache_s_frm)  # used for reference
 
-    toml_file, json_file, usr = get_config(appdata_local, platform="Windows")
-
-    config = load_toml(toml_file)
+    config, toml_file, json_file, usr = get_config(appdata_local, platform="Windows")
     if not config:
         return 1
 
@@ -3834,12 +3829,9 @@ def start_main_window():
     zipPATH = config['compress']['zipPATH']
     dspEDITOR = config['display']['dspEDITOR']
     dspPATH_frm = config['display']['dspPATH']
-    dspPATH = ""
-    if dspEDITOR:  # user wants results output in text editor
-        dspEDITOR = multi_value(dspEDITOR)
-        dspEDITOR, dspPATH = resolve_editor(dspEDITOR, dspPATH_frm, toml_file)  # verify we have a working one
-        if dspEDITOR is None:
-            return 1
+    dspEDITOR, dspPATH = resolve_editor(dspEDITOR, dspPATH_frm, toml_file)  # verify we have a working one
+    if dspEDITOR is None:
+        return 1
     popPATH = config['display']['popPATH']
     alarm_soundFILE = config['display']['alarm_soundFILE']
     alarm_set_soundFILE = config['display']['alarm_set_soundFILE']
@@ -3893,13 +3885,14 @@ def start_main_window():
         QMessageBox.critical(None, "Error", fstr)  # QMessageBox.warning(None, "")
         return 1
 
-    # if needing to prevent password expiring while running tasks
-    # also in some cases qt service wont be running and this can prevent an error without needing to use kleopatra to restart background services
+    # if needing to prevent password expiring while indexing or scanning system in dirwalker
+    # also in some cases qt service wont be running and this can prevent an error without
+    # the user needing to use kleopatra to restart background services
     #
-    # import subprocess
     # subprocess.run(["gpgconf", "--kill", "gpg-agent"])
-    # subprocess.Popen(["gpg-agent", "--daemon", "--default-cache-ttl", "1200"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
+    # subprocess.Popen(["gpg-agent", "--daemon", "--quiet", "--default-cache-ttl", "1200"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # or
+    subprocess.run(["gpgconf", "--launch", "gpg-agent"])
     # end startup/initialize
 
     with tempfile.TemporaryDirectory() as tempdir:
@@ -3957,7 +3950,6 @@ def start_main_window():
 
             output = os.path.splitext(os.path.basename(dbtarget))[0]
             dbopt = os.path.join(appdata_local, output + '.db')
-
             if os.path.isfile(dbtarget):
                 res = start_user_agent(dbtarget)
                 if not res:
@@ -3966,9 +3958,9 @@ def start_main_window():
                     QMessageBox.critical(None, "Error", f"There may be no key for {dbtarget}. if having problems run recentchanges reset to clear .gpg files and keys")
                     return 1
 
-            # if drive is not "C:\\" resolve partguid. store info in json under suffix ie s for S:\\ drive
             j_settings = {}  # load it once. dump often to avoid desync but saves on unecessary reads
-
+            load_j_settings(basedir, appdata_local, json_file, j_settings, usr, platform="Windows", iqt=True)
+            # if drive is not "C:\\" resolve partguid. store info in json under suffix ie s for S:\\ drive
             cache_s, systimeche, suffix, driveTYPE = setup_drive_cache(
                 basedir, appdata_local, dbopt, dbtarget, json_file, toml_file, cache_s_str,
                 driveTYPE_frm, usr, email, j_settings=j_settings, iqt=True
@@ -3984,13 +3976,22 @@ def start_main_window():
                 gnupg_home = os.environ.get("GNUPGHOME")
                 gpg_home = j_settings.get("gnupghome")
                 if gnupg_home:
+
                     if gnupg_home != gpg_home:
                         j_settings["gnupghome"] = gnupg_home
                         json_dump = True
+                # already ran below and in json
+                elif gpg_home:
+                    gnupg_home = gpg_home
+                # not in environment or json so try to find it and set the json
                 elif not gpg_home:
-                    gnupg_home = find_gnupg_home(json_file, j_settings, iqt=True)  # detect and save
-                    if gnupg_home:
-                        json_dump = True
+                    result = subprocess.run(["gpgconf", "--list-dirs", "homedir"], capture_output=True, text=True)  # detect and save
+                    if result.returncode == 0:
+                        gpg_home = result.stdout.strip()
+                        if gpg_home:
+                            gnupg_home = gpg_home
+                            j_settings["gnupghome"] = gpg_home
+                            json_dump = True
 
             distro_name = j_settings.get("distro_name")
             if not distro_name:
