@@ -2,7 +2,7 @@ import sys
 
 
 def get_vrn(flg):
-    if flg == "-v":
+    if flg in ("-v", "--version"):
 
         print("version 6.8.0.0 h&k enterprisez 12/17/2026")
         print
@@ -10,7 +10,7 @@ def get_vrn(flg):
         print
         return 0
 
-    elif flg in ("--help", "-h", "help"):
+    elif "help" in flg or flg == "-h":
         print("version 6.8.0.0")
         print()
         print("recentchanges aka Developer buddy")
@@ -64,6 +64,7 @@ def get_vrn(flg):
         print()
         print("failing that use recentchanges reset to delete the key")
         return 0
+    print("invalid flag", flg)
     return 1
 
 

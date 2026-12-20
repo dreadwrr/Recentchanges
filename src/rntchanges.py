@@ -29,6 +29,7 @@ from src.configfunctions import get_user
 from src.query import main as query_main
 from src.recentchangessearch import main as recentchanges_main
 from src.rntchangesfunctions import is_admin
+from src.version_query import get_vrn
 
 
 def main(argv):
@@ -63,7 +64,10 @@ def main(argv):
     elif "inv" in argv:
         argf = "filtered"
 
-    if argone == "query" or argone == "reset":
+    if "help" in argone or argone.startswith("-"):
+        return get_vrn(argone)
+
+    elif argone == "query" or argone == "reset":
         reset = argone == "reset"
         return query_main(user=usr, reset=reset)
 
