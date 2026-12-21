@@ -1,5 +1,8 @@
 Version: 6.8.0 <br>
 Last updated: 12/20/2026 <br>
+v6.8 released!
+New hybrid analysis <br>
+Previous searches stored in database <br><br>
 
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br><br>
