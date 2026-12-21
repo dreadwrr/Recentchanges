@@ -372,7 +372,7 @@ def parselog(file, checksum, logger):
 
 
 # ctimecache
-def rotate_cache(cfr, tout_start, cache_f, logger):
+def rotate_cache(cfr, tout_start_dt, cache_f, logger):
     ''' move the cache info ctimecache from watchdog to ctimecache.gpg used by this app recentchanges. '''
     created = {}
     if cache_f.is_file():
@@ -381,6 +381,7 @@ def rotate_cache(cfr, tout_start, cache_f, logger):
             logger.debug("init_recentchanges old cachefile already existed %s", rotated)
             removefile(rotated)
         os.rename(cache_f, rotated)
+        # tout_start = tout_start_dt.strftime(fmt)
         with rotated.open("r") as f:
             for line in f:
                 line = line.rstrip("\n")
@@ -532,7 +533,7 @@ def trim_tout(log_file, time_back=6, trim_to=9, min_span_hours=0, logger=logging
     return False
 
 
-def init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, temp_dir, gnupg_home, cfr, tout_start, xRC, _time, checksum, user, moduleNAME, log_file, ll_level, supbrwLIST, algo="md5", platform="Windows"):
+def init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, temp_dir, gnupg_home, cfr, tout_start_dt, xRC, _time, checksum, user, moduleNAME, log_file, ll_level, supbrwLIST, algo="md5", platform="Windows"):
 
     debug_mode = False  # open debug console if using qt
     inotify_log_file = "file_creation_log.txt"
@@ -594,7 +595,7 @@ def init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, temp_dir, gn
 
                     os.makedirs(cdir, mode=0o700, exist_ok=True)
 
-                    created = rotate_cache(cfr, tout_start, CACHE_F, logger)
+                    created = rotate_cache(cfr, tout_start_dt, CACHE_F, logger)
                     # if os.path.isfile(inotify_creation_file):
                     #   all_files = parse_tout(inotify_creation_file, checksum, logger)
                     # open(inotify_creation_file, 'w').close()
@@ -617,7 +618,7 @@ def init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, temp_dir, gn
 
                 if checksum and xRC:
 
-                    created = rotate_cache(cfr, tout_start, CACHE_F, logger)
+                    created = rotate_cache(cfr, tout_start_dt, CACHE_F, logger)
 
                     if fk_success and not process_by_target(search_pattern):
                         strup(

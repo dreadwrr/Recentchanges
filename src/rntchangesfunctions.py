@@ -1,4 +1,4 @@
-# 11/07/2026           developer buddy core
+# 12/20/2026           developer buddy core
 import csv
 import ctypes
 import glob
@@ -8,15 +8,10 @@ import re
 import shutil
 import subprocess
 import sys
-import time
 import winreg
 from pathlib import Path
 from .config import update_toml_values
 from .configfunctions import find_install
-from .dirwalkerfunctions import files_search
-from .fsearchparallel import process_lines
-from .fsearchps1 import process_ps1
-from .fsearchscan import process_scan
 from .pyfunctions import cprint
 from .pyfunctions import suppress_list
 # from datetime import datetime
@@ -299,79 +294,78 @@ def set_gpg(appdata_local, sub_dir='gpg'):
     return gpg_default, gnupg_home
 
 
-def find_scan(recent, complete, init, cfr, search_start_dt, user_setting, logging_values, end, cstart, exclDIRS, iqt=False, strt=20, endp=60, logger=None):
+# def find_scan(recent, complete, init, cfr, search_start_dt, user_setting, logging_values, end, cstart, exclDIRS, iqt=False, strt=20, endp=60, logger=None):
 
-    records = []
+#     records = []
 
-    basedir = user_setting['basedir']
-    feedback = user_setting['feedback']
+#     basedir = user_setting['basedir']
+#     feedback = user_setting['feedback']
 
-    # base_folders = []
-    # excluded_paths = [os.path.join(basedir, d.lstrip("\\")) for d in exclDIRS]
-    # base_folders, _ = get_base_folders(basedir, excluded_paths)
+    # # base_folders = []
+    # # excluded_paths = [os.path.join(basedir, d.lstrip("\\")) for d in exclDIRS]
+    # # base_folders, _ = get_base_folders(basedir, excluded_paths)
 
-    # def worker(folder):
-    #     return _files(
-    #         folder,
-    #         search_start_dt,
-    #         feedback,
-    #         exclDIRS,
-    #         excluded_paths=excluded_paths,
-    #         iqt=iqt,
-    #         logger=logger,
-    #         strt=strt,
-    #         endp=endp,
-    #     )
+    # # def worker(folder):
+    # #     return _files(
+    # #         folder,
+    # #         search_start_dt,
+    # #         feedback,
+    # #         exclDIRS,
+    # #         excluded_paths=excluded_paths,
+    # #         iqt=iqt,
+    # #         logger=logger,
+    # #         strt=strt,
+    # #         endp=endp,
+    # #     )
 
-    # with ThreadPoolExecutor(max_workers=4) as executor:
-    #     results = list(executor.map(worker, base_folders))
+    # # with ThreadPoolExecutor(max_workers=4) as executor:
+    # #     results = list(executor.map(worker, base_folders))
 
-    # records = []
-    # max_depth = 0
+    # # records = []
+    # # max_depth = 0
 
-    # for folder_records, depth in results:
-    #     records.extend(folder_records or [])
-    #     max_depth = max(max_depth, depth)
+    # # for folder_records, depth in results:
+    # #    records.extend(folder_records or [])
+    # #    max_depth = max(max_depth, depth)
 
-    # for folder in base_folders:
-    #   if folder == "/":
-    #       continue
-    #   search_list.append(folder)
+    # # for folder in base_folders:
+    # #  if folder == "/":
+    # #      continue
+    # #   search_list.append(folder)
 
-    # normal execution
-    # records, _ = _files(basedir, search_start_dt, feedback, exclDIRS, excluded_paths=excluded_paths, iqt=iqt, logger=logger, strt=strt, endp=endp)
-    records, _ = files_search(basedir, search_start_dt, feedback, exclDIRS, iqt=iqt, logger=logger, strt=strt, endp=endp)
+    # # normal execution
+    # # records, _ = _files(basedir, search_start_dt, feedback, exclDIRS, excluded_paths=excluded_paths, iqt=iqt, logger=logger, strt=strt, endp=endp)
+    # records, _ = files_search(basedir, search_start_dt, feedback, exclDIRS, iqt=iqt, logger=logger, strt=strt, endp=endp)
 
-    #
+    # #
 
-    strt += 15
-    end = time.time()
-    if records is None:
-        return None, [], end, cstart
-    endp += 30
+    # strt += 15
+    # end = time.time()
+    # if records is None:
+    #     return None, [], end, cstart
+    # endp += 30
 
-    if init and user_setting['checksum']:
-        out_text = "Running checksum."
-        if user_setting['feedback']:
-            out_text = "\n" + out_text
-        cprint.cyan(out_text)
-        cstart = time.time()
+    # if init and user_setting['checksum']:
+    #     out_text = "Running checksum."
+    #     if user_setting['feedback']:
+    #         out_text = "\n" + out_text
+    #     cprint.cyan(out_text)
+    #     cstart = time.time()
 
-    file_type = None
-    recent, complete = process_lines(process_scan, records, file_type, search_start_dt, 'FSEARCH', user_setting, logging_values, cfr, iqt, strt, endp)
+    # file_type = None
+    # recent, complete = process_lines(process_scan, records, file_type, search_start_dt, 'FSEARCH', user_setting, logging_values, cfr, iqt, strt, endp)
 
-    return recent, complete, end, cstart
+    # return recent, complete, end, cstart
 
 
 # Main windows search. creation time or modified > cutoff time - default. uses powershell
 
-def find_ps1(command, recent, complete, init, cfr, search_start_dt, user_setting, logging_values, end, cstart, iqt=False, strt=20, endp=60):
+def find_ps1(command):
 
-    feedback = user_setting['feedback']
-    script_path = command[4]
+    script_path = command[5]
     file_entries = []
     validrlt = False
-
+    end = False
     print("Launching powershell.", flush=True)
     print(command[0])
     print()
@@ -399,10 +393,9 @@ def find_ps1(command, recent, complete, init, cfr, search_start_dt, user_setting
                 else:
                     print(line, end="", flush=True)
 
-            end = time.time()
             err_output = proc.stderr.read()
             res = proc.wait()
-
+            end = True
             if res != 0:
                 if err_output:
                     print(err_output)
@@ -420,16 +413,7 @@ def find_ps1(command, recent, complete, init, cfr, search_start_dt, user_setting
         print("No new files to report. powershell results empty")
         sys.exit(0)
 
-    if init and user_setting['checksum']:
-        out_text = "Running checksum."
-        if feedback:
-            out_text = "\n" + out_text
-        cprint.cyan(out_text)
-        cstart = time.time()
-
-    file_type = None
-    recent, complete = process_lines(process_ps1, file_entries, file_type, search_start_dt, "FSEARCHPS1", user_setting, logging_values, cfr, iqt, strt, endp)
-    return recent, complete, end, cstart
+    return file_entries
 
 
 # recentchanges search

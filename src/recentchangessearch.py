@@ -36,8 +36,12 @@ from .configfunctions import check_config
 from .configfunctions import find_install
 from .configfunctions import find_user_folder
 from .configfunctions import get_config
+from .dirwalkerfunctions import files_search
 from .filterhits import update_filter_csv
 from .fsearchfunctions import set_excl_dirs
+from .fsearchparallel import process_lines
+from .fsearchps1 import process_ps1
+from .fsearchscan import process_scan
 from .gpgcrypto import check_for_gpg
 from .gpgcrypto import decr_ctime
 from .gpgcrypto import encr_cache
@@ -61,7 +65,6 @@ from .rntchangesfunctions import display
 from .rntchangesfunctions import filter_lines_from_list
 from .rntchangesfunctions import filter_output
 from .rntchangesfunctions import find_ps1
-from .rntchangesfunctions import find_scan
 from .rntchangesfunctions import get_runtime_exclude_list
 from .rntchangesfunctions import logic
 from .rntchangesfunctions import name_of
@@ -300,10 +303,18 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
 
         cfr = decr_ctime(cache_f)
 
+        start_dt = datetime.now()  # 12/20/2026 added for start of file_creation_log.txt for created dict
+        start = start_dt.timestamp()  # time.time()
+
         # make a named tuple to pass less args
         logging_values = (log_file, ll_level, appdata_local, tempwork, scr, cerr, cache_f, cache_s, json_file, gnupg_home)  # append to so pass less args in pstsrg
 
         setup_logger(log_file, logging_values[1], "MAIN")
+
+        # initialize
+
+        # load hashes into the cache of created files from watchdog service
+        # if xRC
 
         if argone != "search":
             thetime = argone
@@ -359,33 +370,16 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
 
         if iqt:
             print(f"Progress: {proval}", flush=True)
-
         # sys.stdout.flush()
+        created = []
 
-        # Main search
-
-        # current_time = datetime.now()
-        # search_start_dt = (current_time - timedelta(minutes=search_time))
-
-        # initialize
-
-        start_dt = datetime.now()
-        start = start_dt.timestamp()  # time.time()
-        search_start_dt = (start_dt - timedelta(minutes=search_time))
-
-        # t2 = time.perf_counter()
-        # print(f'elasped {t2 - t:.3f} seconds')
-
-        # load hashes into the cache of created files from watchdog service
-        # if xRC
-        home_dir = ""
-        tout_start = search_start_dt.strftime(fmt)
-        created = init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, tempwork, gnupg_home, cfr, tout_start, xRC, _time, checksum,
-                                     usr, moduleNAME, log_file, ll_level, supbrwLIST, algo=checkMETHOD, platform="Windows")
+        current_time = datetime.now()
+        search_start_dt = (current_time - timedelta(minutes=search_time))
+        logger = logging.getLogger("FSEARCH")
 
         # other options could build directory map from mft use fsutil and check usn jrnl for created filed but is too complex and also takes up size for another db
 
-        logger = logging.getLogger("FSEARCH")
+        # Main search
 
         # Windows default - Powershell
         if pwrshell:
@@ -421,21 +415,64 @@ def main(argone, argtwo, usr, pwrd, argf="bnk", method="", iqt=False, drive=None
             endval += 15
             init = True
 
-            recent, complete_1, end, cstart = find_ps1(
-                command, recent, complete_1, init, cfr, search_start_dt, user_setting,
-                logging_values, end, cstart, iqt=iqt, strt=proval, endp=endval
-            )
+            # t2 = time.perf_counter()
+            # print(f'elasped {t2 - t:.3f} seconds')  # time to get to this point
+
+            records = find_ps1(command)
+            end = time.time()
+
+            if checksum:
+                if init:
+                    out_text = "Running checksum."
+                    if feedback:
+                        out_text = "\n" + out_text
+                    cprint.cyan(out_text)
+                    cstart = time.time()
+
+                # load cache after file search
+                home_dir = ""
+                tout_start_dt = (start_dt - timedelta(minutes=search_time))
+                created = init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, tempwork, gnupg_home, cfr, tout_start_dt, xRC, _time, checksum,
+                                             usr, moduleNAME, log_file, ll_level, supbrwLIST, algo=checkMETHOD, platform="Windows")
+
+            file_type = None
+            recent, complete = process_lines(process_ps1, records, file_type, search_start_dt, "FSEARCHPS1", user_setting, logging_values, cfr, iqt, strt=proval, endp=endval)
 
         # os.scandir
         else:
 
             init = True
 
-            recent, complete_1, end, cstart = find_scan(
-                recent, complete_1, init, cfr, search_start_dt, user_setting, logging_values,
-                end, cstart, exclDIRS, iqt=iqt, strt=proval, endp=endval, logger=logger
-            )
+            # original commented out was find files and hash after reading cache from xrc inotify
+            #
+            # recent, complete_1, end, cstart = find_scan(
+            #     recent, complete_1, init, cfr, search_start_dt, user_setting, logging_values,
+            #     end, cstart, exclDIRS, iqt=iqt, strt=proval, endp=endval, logger=logger
+            # )
 
+            records, _ = files_search(basedir, search_start_dt, feedback, exclDIRS, iqt=iqt, logger=logger, strt=proval, endp=endval)
+            end = time.time()
+            proval += 15
+
+            if records:
+
+                # load cache after file search
+                home_dir = ""
+                tout_start_dt = (start_dt - timedelta(minutes=search_time))
+                created = init_recentchanges(script_dir, appdata_local, usrDIR, home_dir, tempwork, gnupg_home, cfr, tout_start_dt, xRC, _time, checksum,
+                                             usr, moduleNAME, log_file, ll_level, supbrwLIST, algo=checkMETHOD, platform="Windows")
+
+                endval += 30
+
+                if init and user_setting['checksum']:
+                    out_text = "Running checksum."
+                    if user_setting['feedback']:
+                        out_text = "\n" + out_text
+                    cprint.cyan(out_text)
+                    cstart = time.time()
+
+                file_type = None
+                recent, complete = process_lines(process_scan, records, file_type, search_start_dt, 'FSEARCH', user_setting, logging_values, cfr, iqt, proval, endval)
         cend = time.time()
         # if iqt:
         #     print(f"Progress: {endval + 1}%")  # for linux for gui knows it can stop without corrupting .gpg
