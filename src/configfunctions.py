@@ -216,8 +216,8 @@ def get_config(appdata_local=None, user=None, platform="Windows"):
 
         toml_file = config_home / "config.toml"
         json_file = config_home / "usrprofile.json"
-
-        config = get_toml(toml_file, default_conf, "config.toml", "configuration", user, first_time_setup=True, platform="windows")
+        first_time_setup = False  # not implemented
+        config = get_toml(toml_file, default_conf, "config.toml", "configuration", user, first_time_setup=first_time_setup, platform="windows")
 
         return config, toml_file, json_file, user
         # if not config and not toml_file.is_file():
