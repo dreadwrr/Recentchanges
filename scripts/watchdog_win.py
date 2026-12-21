@@ -1,6 +1,7 @@
 import logging
 import os
 import psutil
+import queue as queue_mod
 import re
 import sys
 import time
@@ -10,10 +11,6 @@ from datetime import datetime
 from pathlib import Path
 # flake8: noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import queue as queue_mod
-from src.logs import emit_log
-from src.logs import init_process_worker
-from src.logs import setup_logger
 from concurrent.futures import ThreadPoolExecutor
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu
@@ -21,14 +18,18 @@ from PySide6.QtGui import QIcon
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 from src.dirwalkerfunctions import get_config_data
+from src.logs import emit_log
+from src.logs import init_process_worker
+from src.logs import setup_logger
 from src.pyfunctions import suppress_list
 from src.rntchangesfunctions import get_runtime_exclude_list
 from src.rntchangesfunctions import is_excluded
 from src.rntchangesfunctions import name_of
-from src.rntchangesfunctions import to_bool
 from src.rntchangesfunctions import removefile
+from src.rntchangesfunctions import to_bool
+
 import src.watchdog_functions as wf
-# 07/21/2026
+# 12/19/2026
 # This watchdog script was made from an inotify script that was a result of needing to watch basedir for created files that
 # could have preserved metadata and may not show in regular searches. As well as cache files over 1 MB for the 
 # ctimecache.gpg.
@@ -69,11 +70,12 @@ class CreatedHandler(FileSystemEventHandler):
         temp_dir = inclusions[2]
         escaped_user = re.escape(inclusions[3])
         flth = inclusions[4]
-        dbtarget = inclusions[5]
-        cache_f = inclusions[6]
-        cache_s = inclusions[7]
-        log_path = inclusions[8]
-        gnupg_home = inclusions[9]
+        dbopt = inclusions[5]
+        dbtarget = inclusions[6]
+        cache_f = inclusions[7]
+        cache_s = inclusions[8]
+        log_path = inclusions[9]
+        gnupg_home = inclusions[10]
 
         file = 'file_creation_log.txt'
         if not output_file:
@@ -100,22 +102,22 @@ class CreatedHandler(FileSystemEventHandler):
         self.webb = suppress_list(escaped_user, supbrwLIST)  # regexes
 
         # eg os.path.join(localappdata, f"{moduleNAME}_MDY_*") folders that get files moved some time after this script is started by qt main app
-        # C:\\Users\\csaig\\AppData\\Local\\save-changesnew\\rntfiles_MDY_07-05-26-TIME_20_30_40\\rntfilesxSystemDiffFromLastSearch5.txt
-
-        pattern = rf"{moduleNAME}_MDY_[^\\]*\\{moduleNAME}x.+$"
-        self.webb.append(pattern)
+        # eg C:\\Users\\csaig\\AppData\\Local\\save-changesnew\\rntfiles_MDY_07-05-26-TIME_20_30_40\\rntfilesxSystemDiffFromLastSearch5.txt
+        # pattern = rf"{moduleNAME}_MDY_[^\\]*\\{moduleNAME}x.+$"
+        # self.webb.append(pattern)
 
         # eg the db is extracted to C:\\users\\{{user}}\\appdata\\local\\temp\\*\\dbopt.db
-        base_temp = os.path.dirname(temp_dir)
-        dbopt = name_of(dbtarget, '.db')
-        pattern = rf"^{re.escape(base_temp)}\\[^\\]+\\{dbopt}$"
-        self.webb.append(pattern)
+        # before sqlcipher when database was in a gpg
+        # base_temp = os.path.dirname(temp_dir)
+        # dbopt = name_of(dbtarget, '.db')
+        # pattern = rf"^{re.escape(base_temp)}\\[^\\]+\\{dbopt}$"
+        # self.webb.append(pattern)
 
         # add other regexes
 
         self.inclusion = get_runtime_exclude_list(
-            localappdata, usrDIR, moduleNAME, flth, dbtarget, cache_f, cache_s,
-            gnupg_home, str(debug_file), str(log_path) 
+            localappdata, usrDIR, moduleNAME, flth, dbopt, dbtarget, cache_f, cache_s,
+            gnupg_home, str(debug_file), other=str(log_path)
         )
  
         self.excluded = EXCLUSIONS.copy()
@@ -308,7 +310,8 @@ class CreatedHandler(FileSystemEventHandler):
             overflow = created_len // 2
             oldest = list(self.created_seen.keys())[:overflow]
             for path in oldest:
-                del self.created_seen[path]
+                
+                self.created_seen.pop(path, None)  # del self.created_seen[path]
 
 class WatchdogService:
     def __init__(self, base, output_file, CACHE_F, cdir, lockfile, algo, moduleNAME, debug_file, exclDIRS, inclusions, supbrwLIST, logger):
@@ -483,7 +486,8 @@ def main(appdata_local, home_dir, output_file, CACHE_F, cdir, pid_file, lockfile
     # home_dir is used for linux persistent data directory
     base = "C:\\"
     flth = str(appdata_local / "flth.csv")  # filter hits
-    dbtarget = str(appdata_local / "recent.gpg")  # database
+    dbopt = str(appdata_local / "recent.db")  # database
+    dbtarget = str(appdata_local / "recent.gpg")  # keyfile
     cache_f = str(appdata_local / "ctimecache.gpg")
     cache_s = str(appdata_local / "systimeche.gpg")
     cache_s, _ = os.path.splitext(cache_s)  # to match index drives as well as cache_s it is `systimeche`
@@ -491,7 +495,7 @@ def main(appdata_local, home_dir, output_file, CACHE_F, cdir, pid_file, lockfile
     config_data = get_config_data(appdata_local, user)
     exclDIRS = config_data.exclDIRS
 
-    inclusions = (appdata_local, usrDIR, temp_dir, user, flth, dbtarget, cache_f, cache_s, log_path, gnupg_home)
+    inclusions = (appdata_local, usrDIR, temp_dir, user, flth, dbopt, dbtarget, cache_f, cache_s, log_path, gnupg_home)
 
     debug_file = appdata_local / "logs" / "watchdog.log"
     logging.getLogger('watchdog').setLevel(logging.WARNING)  # turn off the intercepted watchdog logging
