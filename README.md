@@ -66,8 +66,8 @@ also to use the commandline with main edit bat files recentchanges.bat or rnt.ba
 remove python and change src\set_recent_helper.py to main in two places or copy 
 the .bat files from the pyinstaller repo <br><br>
 
-Things to do after installation. Recommend installing notepad++ and changing dspEDITOR to notepad++ <br>
-For faster results upgrade to powershell 7 or use pwershell = false to use python.
+Things to do after installation. Recommend installing notepad++ and changing dspEDITOR to notepad++ <br><br>
+For faster results upgrade to powershell 7 or use pwrshell = false to use python.
 found that using pwsh.exe and powershell 7 there is a speed increase from powershell.exe which uses the old .net framework from powershell 5. So the time decreases from 30 seconds to 15 seconds for the search
 python is 5 seconds and can be used with pwrshell = false in config
 
