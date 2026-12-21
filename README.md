@@ -1,7 +1,5 @@
-12/20/2026 Testing v6.8 before release <br><br>
-
-Version: 6.6.0.0 <br>
-Last updated: 10/23/2026 <br>
+Version: 6.8.0 <br>
+Last updated: 12/20/2026 <br>
 
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br><br>
