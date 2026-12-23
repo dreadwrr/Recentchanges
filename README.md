@@ -3,7 +3,7 @@ Last updated: 12/20/2026 <br>
 v6.8 released! <br>
 Updated hybrid analysis <br>
 Previous searches are now encrypted in database <br><br>
-
+A linux version also available at ![Alt text](https://github.com/dreadwrr/Recentchanges-Linux) <br><br>
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br><br>
 Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
