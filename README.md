@@ -16,12 +16,12 @@ Python watchdog package <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br>
 
-find file or files by extension <br>
+Find file or files by extension <br>
 A new feature find new files fast with a drive index that is stored in a .gpg cache file loaded into memory.<br><br>
 Scan the system index independently with scan IDX from the main hybrid analysis to catch files that have a different checksum but same modified 
 or faked modified time.  <br>
 
-requirements: Gpg4win (recommended) or can use custom local GPG.  <br><br> 
+requirements: Gpg4win installation or custom local GPG. <br><br> 
 
 using Add to path from settings button the following commands can be used: <br>
 ./recentchanges <br>
