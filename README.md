@@ -9,7 +9,7 @@ Windows 10 11 File search application using powershell with Hybrid analysis and 
 
 Find information about the types of files and their changes while doing a file search. What are the cache files or system files to find out what is important and what is not. A system index can be made and compared during hybrid analysis. It can also be scanned independently with scan IDX to catch files that have a different checksum but same modified or faked modified time. <br>
 
-Features: <br><br>
+Features: <br>
 
 Sqlcipher for secure database storage <br>
 Python mftparser package now used for mft features <br>
