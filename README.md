@@ -1,7 +1,7 @@
 Last updated: 12/20/2026 <br>
 v6.8 released! <br>
 Updated hybrid analysis <br>
-Previous searches now encrypted in database eliminated the need for folders <br><br>
+Previous searches now encrypted in database eliminating the need for folders <br><br>
 
 A linux version also available at https://github.com/dreadwrr/Recentchanges-Linux <br><br>
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
