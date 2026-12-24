@@ -7,7 +7,9 @@ Previous searches now encrypted in database eliminated the need for folders <br>
 A linux version also available at https://github.com/dreadwrr/Recentchanges-Linux <br><br>
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br><br>
-Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
+
+Find file or files by extension. A new feature find new files fast with a drive index that is stored in a .gpg cache file loaded into memory. Scan the system index independently with scan IDX from the main hybrid analysis to catch files that have a different checksum but same modified or faked modified time. <br><br>
+
 Features: <br><br>
 Sqlcipher for secure database storage <br>
 Python mftparser package now used for mft features <br>
@@ -16,12 +18,8 @@ Python watchdog package <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br>
 
-Find file or files by extension <br>
-A new feature find new files fast with a drive index that is stored in a .gpg cache file loaded into memory.<br><br>
-Scan the system index independently with scan IDX from the main hybrid analysis to catch files that have a different checksum but same modified 
-or faked modified time.  <br>
-
 requirements: Gpg4win installation or custom local GPG. <br><br> 
+Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
 
 using Add to path from settings button the following commands can be used: <br>
 ./recentchanges <br>
