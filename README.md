@@ -9,21 +9,21 @@ A linux version also available at https://github.com/dreadwrr/Recentchanges-Linu
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br><br>
 Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
 Features: <br><br>
-Uses gpg4win or can use local GPG. As well as uses sqlcipher for secure database storage <br>
+Sqlcipher for secure database storage <br>
 Python mftparser package now used for mft features <br>
 Scientific calculator with mpmath and gmpy2 <br>
 Python watchdog package <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br>
-Full commandline support with recentchanges.bat and rnt.bat <br>
 
 find file or files by extension <br>
 A new feature find new files fast with a drive index that is stored in a .gpg cache file loaded into memory.<br><br>
 Scan the system index independently with scan IDX from the main hybrid analysis to catch files that have a different checksum but same modified 
 or faked modified time.  <br>
 
-Add to path from settings button <br>
-Commands: <br>
+requirements: Gpg4win (recommended) or can use local GPG.  <br><br> 
+
+using Add to path from settings button the following commands can be used: <br>
 ./recentchanges <br>
 ./recentchanges search <br>
 ./recentchanges reset <br>
