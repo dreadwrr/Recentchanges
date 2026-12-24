@@ -21,7 +21,7 @@ A new feature find new files fast with a drive index that is stored in a .gpg ca
 Scan the system index independently with scan IDX from the main hybrid analysis to catch files that have a different checksum but same modified 
 or faked modified time.  <br>
 
-requirements: Gpg4win (recommended) or can use local GPG.  <br><br> 
+requirements: Gpg4win (recommended) or can use custom local GPG.  <br><br> 
 
 using Add to path from settings button the following commands can be used: <br>
 ./recentchanges <br>
