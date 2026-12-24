@@ -43,10 +43,10 @@ from in Kleopatra - Tools - Restart Background Processes <br>
 or <br>
 from powershell: <br>
 gpgconf --kill gpg-agent <br>
-gpg-agent --daemon & <br>
+gpg-agent --daemon & <br><br>
 
 If you dont have python installed there is a Windows setup version available <br><br>
-if python is installed. <br><br>
+if python is installed. <br>
 # Installation
 make a venv if preferred <br>
 pip install -r requirements.txt <br>
