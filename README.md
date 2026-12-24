@@ -23,7 +23,6 @@ Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br>
 
 requirements: Gpg4win installation or custom local GPG. <br><br> 
-Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
 
 Command available using Add to path from settings button: <br>
 ./recentchanges <br>
@@ -32,7 +31,7 @@ Command available using Add to path from settings button: <br>
 ./recentchanges query <br>
 <br>
 if encountering gpg key issues or some other problem try recentchanges reset. Which can be added to path from setup button <br><br>
-
+Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
 ## Troubleshooting
 
 This applies to GPG4Win <br>
