@@ -45,9 +45,8 @@ from powershell: <br>
 gpgconf --kill gpg-agent <br>
 gpg-agent --daemon & <br>
 
-
+If you dont have python installed there is a Windows setup version available <br><br>
 if python is installed. <br><br>
-If you dont have python installed there is a Windows setup version available <br>
 # Installation
 make a venv if preferred <br>
 pip install -r requirements.txt <br>
