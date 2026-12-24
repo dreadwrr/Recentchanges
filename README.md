@@ -7,8 +7,6 @@ A linux version also available at https://github.com/dreadwrr/Recentchanges-Linu
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br>
 
-Find information about the types of files and their changes while doing a file search. What are the cache files or system files to find out what is important and what is not. A system index can be made and compared during hybrid analysis. It can also be scanned independently with scan IDX to catch files that have a different checksum but same modified or faked modified time. <br><br>
-
 Sqlcipher for secure database storage <br>
 Python mftparser package now used for mft features <br>
 Scientific calculator with mpmath and gmpy2 <br>
@@ -17,7 +15,7 @@ Save encrypted notes <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br>
 
-Find files by extension or using a new feature find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>
+Build a system profile to compare during hybrid analysis as well as a system index scan <br><br>
 
 
 requirements: Gpg4win installation or custom local GPG. <br><br>
@@ -32,6 +30,12 @@ commands: <br>
 <br>
 if encountering gpg key issues or some other problem try recentchanges reset. Which can be added to path from setup button <br><br>
 Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br>
+
+## Recentchanges
+Find information about the types of files and their changes while doing a file search. What are the cache files or system files to find out what is important and what is not. A system index can be made and compared during hybrid analysis. It can also be scanned independently with scan IDX to catch files that have a different checksum but same modified or faked modified time. <br>
+
+Find files by extension or using a new feature find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>
+
 ## Troubleshooting
 
 This applies to GPG4Win <br>
