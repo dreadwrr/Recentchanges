@@ -21,7 +21,7 @@ Quick commands displays saved commands for easy reference <br>
 requirements: Gpg4win installation or custom local GPG. <br><br> 
 Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
 
-using Add to path from settings button the following commands can be used: <br>
+Command available using Add to path from settings button: <br>
 ./recentchanges <br>
 ./recentchanges search <br>
 ./recentchanges reset <br>
