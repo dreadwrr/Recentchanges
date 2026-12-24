@@ -118,7 +118,7 @@ Set-ItemProperty HKCU:\Console VirtualTerminalLevel -Type DWORD 1<br>
 
 Ntfstools can be used for Mft saving, also can use the sleuth kit icat if placed in \bin <br>
 See required tsk files https://drive.google.com/file/d/16suEa4ohxFHdAlGsuTKjW_EgdweF9O1x/view?usp=sharing <br>
-order is: icat\fstat and ntfstools. and other can be removed <br><br>
+order is: icat\fstat then ntfstools and other can be removed <br><br>
 
 [![Alt text](https://i.imgur.com/AsFuFe0.png) <br>
 
