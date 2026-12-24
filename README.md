@@ -18,6 +18,7 @@ Sqlcipher for secure database storage <br>
 Python mftparser package now used for mft features <br>
 Scientific calculator with mpmath and gmpy2 <br>
 Python watchdog package <br>
+Save encrypted notes <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br>
 
