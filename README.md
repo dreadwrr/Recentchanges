@@ -23,7 +23,7 @@ requirements: Gpg4win installation or custom local GPG. <br><br>
 
 Featuring full commandline support using Add to path from settings button<br><br>
 
-commands:
+commands: <br>
 ./recentchanges <br>
 ./recentchanges search <br>
 ./recentchanges reset <br>
