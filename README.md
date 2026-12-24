@@ -30,7 +30,7 @@ commands: <br>
 ./recentchanges query <br>
 <br>
 if encountering gpg key issues or some other problem try recentchanges reset. Which can be added to path from setup button <br><br>
-Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br><br>
+Can be used with system python or one step pyinstall build. A windows setup version is available if python isnt installed. <br>
 ## Troubleshooting
 
 This applies to GPG4Win <br>
