@@ -19,8 +19,8 @@ Save encrypted notes <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br><br>
 
-Find files by extension <br>
-Find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>
+Find files by extension or using a new feature find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>  <br>
+
 
 requirements: Gpg4win installation or custom local GPG. <br><br>
 
