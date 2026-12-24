@@ -9,8 +9,6 @@ Windows 10 11 File search application using powershell with Hybrid analysis and 
 
 Find information about the types of files and their changes while doing a file search. What are the cache files or system files to find out what is important and what is not. A system index can be made and compared during hybrid analysis. It can also be scanned independently with scan IDX to catch files that have a different checksum but same modified or faked modified time. <br>
 
-Also find files by extension or find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>
-
 Features: <br><br>
 
 Sqlcipher for secure database storage <br>
@@ -20,6 +18,9 @@ Python watchdog package <br>
 Save encrypted notes <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br><br>
+
+Find files by extension <br>
+Find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>
 
 requirements: Gpg4win installation or custom local GPG. <br><br>
 
