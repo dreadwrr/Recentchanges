@@ -17,9 +17,9 @@ Scientific calculator with mpmath and gmpy2 <br>
 Python watchdog package <br>
 Save encrypted notes <br>
 Checks for hash collisions when using md5 <br>
-Quick commands displays saved commands for easy reference <br><br>
+Quick commands displays saved commands for easy reference <br>
 
-Find files by extension or using a new feature find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>  <br>
+Find files by extension or using a new feature find new files fast with a drive index that is stored in a .gpg cache file and loaded into memory. <br><br>
 
 
 requirements: Gpg4win installation or custom local GPG. <br><br>
