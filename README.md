@@ -8,7 +8,8 @@ A linux version also available at https://github.com/dreadwrr/Recentchanges-Linu
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br><br>
 
-Find file or files by extension or with a new feature find new files fast with a drive index that is stored in a .gpg cache file loaded into memory. <br>
+Find file or files by extension <br>
+Find new files fast with a drive index that is stored in a .gpg cache file loaded into memory. <br>
 Scan the system index independently with scan IDX from the main hybrid analysis to catch files that have a different checksum but same modified
 or faked modified time. <br><br>
 
