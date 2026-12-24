@@ -19,8 +19,10 @@ Save encrypted notes <br>
 Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br><br>
 
-requirements: Gpg4win installation or custom local GPG. <br><br> 
+requirements: Gpg4win installation or custom local GPG. <br><br>
+
 Featuring full commandline support using Add to path from settings button<br><br>
+
 commands:
 ./recentchanges <br>
 ./recentchanges search <br>
