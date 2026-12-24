@@ -8,12 +8,10 @@ A linux version also available at https://github.com/dreadwrr/Recentchanges-Linu
 ![Alt text](https://i.imgur.com/yNnttmU.png) ![Alt text](https://i.imgur.com/gqbO4HB.png) <br><br>
 Windows 10 11 File search application using powershell with Hybrid analysis and MFT search <br><br>
 
-Find file or files by extension <br>
-Find new files fast with a drive index that is stored in a .gpg cache file loaded into memory. <br>
-The system index can be scanned independently with scan IDX from the main hybrid analysis to catch files that have a different checksum but same modified
-or faked modified time. <br><br>
+Find information about the types of files and their changes while doing a file search. What are the cache files or system files to find out what is important and isnt. A system index can be made and compared during hybrid analysis. It can also be scanned independently with scan IDX to catch files that have a different checksum but same modified or faked modified time. <br>
 
 Features: <br><br>
+Find new files fast with a drive index that is stored in a .gpg cache file loaded into memory. <br>
 Sqlcipher for secure database storage <br>
 Python mftparser package now used for mft features <br>
 Scientific calculator with mpmath and gmpy2 <br>
@@ -23,7 +21,6 @@ Checks for hash collisions when using md5 <br>
 Quick commands displays saved commands for easy reference <br>
 
 requirements: Gpg4win installation or custom local GPG. <br><br> 
-
 Command available using Add to path from settings button: <br>
 ./recentchanges <br>
 ./recentchanges search <br>
