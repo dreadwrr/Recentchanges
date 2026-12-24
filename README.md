@@ -1,4 +1,3 @@
-Version: 6.8.0 <br>
 Last updated: 12/20/2026 <br>
 v6.8 released! <br>
 Updated hybrid analysis <br>
